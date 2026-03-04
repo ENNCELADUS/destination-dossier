@@ -36,12 +36,12 @@ This roadmap outlines the phased implementation plan for **"Curated Coordinates"
 ### Key Deliverables
 - [x] **Mapbox Integration:** Integrate `mapbox-gl` and `react-map-gl`.
 - [x] **Custom Styling:** Apply the custom Mapbox Studio style (minimalist, aesthetic base map).
-- [ ] **Data Layer (GeoJSON):** Fetch `Place` and `Destination` coordinates from Sanity and render them as clustered pins on the map.
+- [x] **Data Layer (GeoJSON):** Fetch `Place` and `Destination` coordinates from Sanity and render them as clustered pins on the map.
 - [ ] **Interactive Overlays:**
-  - [ ] Implement hover states (e.g., hovering over a city reveals its cover image and vibe summary).
-  - [ ] Implement zoom-in/drill-down logic (Country -> City -> Specific Place).
+  - [x] Implement hover states (e.g., hovering over a city reveals its cover image and vibe summary).
+  - [x] Implement zoom-in/drill-down logic (Country -> City -> Specific Place).
   - [x] Implement click-through navigation from unclustered map points to `/destinations/[slug]`.
-- [ ] **Sidebar Filters:** Build the filtering system (e.g., "Design Hotel", "Nature") to dynamically update map pins.
+- [x] **Sidebar Filters:** Build the filtering system (e.g., "Hotel", "Nature") to dynamically update map pins.
 
 ### Dependencies
 - Phase 1 (Data models must exist in Sanity to populate the map).

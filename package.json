@@ -45,5 +45,20 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.0.18"
+  },
+  "overrides": {
+    "@architect/hydrate": {
+      "glob": "10.5.0"
+    },
+    "@architect/utils": {
+      "glob": "10.5.0"
+    },
+    "archiver-utils": {
+      "glob": "10.5.0"
+    },
+    "rimraf@5.0.10": {
+      "glob": "10.5.0"
+    },
+    "prismjs": "1.30.0"
   }
 }

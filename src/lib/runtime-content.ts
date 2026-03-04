@@ -90,19 +90,22 @@ export function getRuntimeDestinationBySlug(slug: string): DestinationDossier | 
 
 export function getRuntimeDestinations(): Destination[] {
   return runtimeDestinationArtifacts
-    .map((artifact) => {
+    .map((artifact): Destination | null => {
       const slug = normalizeSlug(artifact.slug);
       if (!slug) {
         return null;
       }
 
-      return {
+      const dest: Destination = {
         _id: artifact._id,
         name: artifact.name,
         country: artifact.country,
         coordinates: artifact.coordinates ?? null,
         slug,
-      } satisfies Destination;
+        coverImageUrl: artifact.heroImageUrl ?? null,
+        vibeSummary: artifact.vibeSummary ?? null,
+      };
+      return dest;
     })
     .filter((destination): destination is Destination => destination !== null);
 }

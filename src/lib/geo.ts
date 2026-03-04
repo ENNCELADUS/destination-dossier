@@ -1,10 +1,16 @@
 // ------------------------------------------------------------------
 // GeoJSON conversion utility
 // ------------------------------------------------------------------
-import type { Destination, DestinationSlug, GeoFeature, GeoFeatureCollection } from './types';
+import type {
+    Coordinates,
+    Destination,
+    DestinationSlug,
+    GeoFeature,
+    GeoFeatureCollection,
+} from './types';
 
 function hasValidCoordinates(
-    coordinates: Destination['coordinates'],
+    coordinates: Coordinates | null | undefined,
 ): coordinates is { lat: number; lng: number } {
     return (
         coordinates !== null &&
@@ -47,13 +53,23 @@ export function toGeoJSON(destinations: Destination[]): GeoFeatureCollection {
                 type: 'Feature' as const,
                 geometry: {
                     type: 'Point' as const,
-                    coordinates: [destination.coordinates.lng, destination.coordinates.lat] as [number, number],
+                    coordinates: [
+                        destination.coordinates.lng,
+                        destination.coordinates.lat,
+                    ] as [number, number],
                 },
                 properties: {
                     id: destination._id,
                     name: destination.name,
                     slug,
+                    kind: 'destination',
                     country: destination.country,
+                    ...(destination.coverImageUrl
+                        ? { coverImageUrl: destination.coverImageUrl }
+                        : {}),
+                    ...(destination.vibeSummary
+                        ? { vibeSummary: destination.vibeSummary }
+                        : {}),
                 },
             },
         ];

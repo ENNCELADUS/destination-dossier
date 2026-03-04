@@ -9,6 +9,8 @@ export interface Destination {
     country: string;
     coordinates: Coordinates | null;
     slug: DestinationSlug;
+    coverImageUrl?: string | null;
+    vibeSummary?: string | null;
 }
 
 /** Sanity Place document (partial projection) */
@@ -18,7 +20,17 @@ export interface Place {
     type: 'HOTEL' | 'RESTAURANT' | 'EXPERIENCE' | 'CURATED_CORNER';
     coordinates: Coordinates | null;
     destination?: { _ref: string };
+    slug?: DestinationSlug;
 }
+
+export type MapFeatureKind = 'destination' | 'place';
+
+export type MapFilterTag =
+    | 'design-hotel'
+    | 'nature'
+    | 'food'
+    | 'culture'
+    | 'stay';
 
 export interface PlaceSummary {
     _id: string;
@@ -63,8 +75,16 @@ export interface GeoFeatureProperties {
     id: string;
     name: string;
     slug: string;
+    kind?: MapFeatureKind;
     country?: string;
     type?: string;
+    placeType?: Place['type'];
+    destinationRef?: string;
+    destinationSlug?: string;
+    destinationName?: string;
+    coverImageUrl?: string;
+    vibeSummary?: string;
+    filterTags?: MapFilterTag[];
 }
 
 export interface GeoFeature {

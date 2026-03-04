@@ -8,7 +8,9 @@ export const DESTINATIONS_QUERY = `*[_type == "destination"]{
   name,
   country,
   coordinates,
-  "slug": slug.current
+  "slug": slug.current,
+  "coverImageUrl": heroImage.asset->url,
+  vibeSummary
 }`;
 
 /** Fetch all published places with coordinates */
@@ -17,7 +19,8 @@ export const PLACES_QUERY = `*[_type == "place"]{
   title,
   type,
   coordinates,
-  destination
+  destination,
+  "slug": slug.current
 }`;
 
 /** Fetch one destination dossier by slug, with related places */

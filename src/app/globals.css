@@ -6,7 +6,7 @@
   --color-bg: #0f0f0f;
   --color-text: #f5f0e8;
   --color-accent: #d4cfc4;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
 }
 
 *,
@@ -21,7 +21,8 @@ html,
 body {
   height: 100%;
   width: 100%;
-  overflow: hidden;          /* Map is full-bleed, no page scroll */
+  overflow-x: hidden;
+  overflow-y: auto;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);

@@ -2,6 +2,7 @@
 
 ## Project Structure & Module Organization
 - `src/`: Application code. Current implementation is centered on Sanity integration in `src/sanity/` (client + schemas).
+- `src/content/`: Runtime JSON content artifacts used as local fallback content (e.g., destination dossiers).
 - `public/`: Static assets (SVGs and other public files).
 - `docs/`: Product and architecture documentation (`docs/architecture.md`, `docs/product_envision.md`).
 - `contexts/`: Working notes for development, research, and review contexts.

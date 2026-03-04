@@ -20,12 +20,36 @@ interface AtlasMapProps {
     destinations: GeoFeatureCollection;
 }
 
+interface AtlasMapClickEvent {
+    features?: Array<{
+        layer?: { id?: string };
+        properties?: { slug?: string };
+    }>;
+}
+
 /**
  * The full-bleed interactive map — the centrepiece of The Aesthetic Atlas.
  * Renders a Mapbox GL map with clustered destination markers.
  */
 export function AtlasMap({ destinations }: AtlasMapProps) {
     const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+
+    function handleMapClick(event: AtlasMapClickEvent) {
+        const feature = event.features?.[0];
+
+        if (!feature || feature.layer?.id !== 'unclustered-point') {
+            return;
+        }
+
+        const rawSlug = feature.properties?.slug;
+        const slug = typeof rawSlug === 'string' ? rawSlug.trim() : '';
+
+        if (!slug) {
+            return;
+        }
+
+        window.location.assign(`/destinations/${encodeURIComponent(slug)}`);
+    }
 
     return (
         <div
@@ -39,6 +63,8 @@ export function AtlasMap({ destinations }: AtlasMapProps) {
                 style={{ width: '100%', height: '100%' }}
                 maxZoom={16}
                 minZoom={1.5}
+                interactiveLayerIds={['unclustered-point']}
+                onClick={(event) => handleMapClick(event as AtlasMapClickEvent)}
             >
                 <NavigationControl position="bottom-right" showCompass={false} />
                 <ClusterLayer data={destinations} />

@@ -27,6 +27,19 @@ To achieve the required high aesthetic value, interactive map exploration, and e
 **Decision**: Headless CMS (Sanity.io).
 A custom CMS/Database (e.g., PostgreSQL + custom dashboard) would require significant engineering effort just to build rich-text editing and media uploading. Since the core product is an editorial publication and travel journal, a Headless CMS is the industry standard. Sanity allows us to define strict schemas (e.g., the 8 dimensions of the hotel scorecard) while providing a flexible rich-text editor (Portable Text) for the "Destination Dossier" magazine layouts.
 
+### Runtime Content Fallback (JSON Artifacts)
+**Decision**: Hybrid runtime source with Sanity-first reads and local JSON fallback.
+To keep pages resilient when Sanity content is missing or unavailable in local/dev environments, destination artifacts can be imported from local JSON files.
+
+Technical flow:
+*   Runtime artifacts live in `src/content/destinations/*.destination.json`.
+*   `src/lib/runtime-content.ts` imports those JSON modules and normalizes them to app-facing `Destination` / `DestinationDossier` shapes.
+*   `src/app/destinations/[slug]/page.tsx` fetches from Sanity first, then falls back to `getRuntimeDestinationBySlug(slug)`.
+*   `src/app/page.tsx` merges runtime destinations with Sanity destinations for map pins, keyed by slug, with Sanity taking precedence on conflicts.
+
+Scope note:
+*   `contexts/` remains non-runtime working notes and should not be imported by the application.
+
 ### Media Handling for High-Res Images
 **Decision**: Edge CDN + Dynamic Optimization + Blur-up Placeholders.
 High-resolution photography is the core of "The Aesthetic Atlas".

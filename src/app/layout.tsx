@@ -1,10 +1,22 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './globals.css';
 
-const inter = Inter({
-    subsets: ['latin'],
+const inter = localFont({
+    src: [
+        {
+            path: './fonts/InterVariable.woff2',
+            style: 'normal',
+            weight: '100 900',
+        },
+        {
+            path: './fonts/InterVariable-Italic.woff2',
+            style: 'italic',
+            weight: '100 900',
+        },
+    ],
+    variable: '--font-inter',
     display: 'swap',
 });
 
@@ -21,7 +33,7 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en">
-            <body className={inter.className}>{children}</body>
+            <body className={inter.variable}>{children}</body>
         </html>
     );
 }

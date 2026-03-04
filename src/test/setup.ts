@@ -39,3 +39,10 @@ vi.mock('mapbox-gl', () => ({
 
 // Mock mapbox-gl CSS import
 vi.mock('mapbox-gl/dist/mapbox-gl.css', () => ({}));
+
+// Schema tests only need Sanity's schema helper identity behavior.
+vi.mock('sanity', () => ({
+    defineType: <T>(value: T) => value,
+    defineField: <T>(value: T) => value,
+    defineArrayMember: <T>(value: T) => value,
+}));

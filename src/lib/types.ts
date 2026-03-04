@@ -20,6 +20,34 @@ export interface Place {
     destination?: { _ref: string };
 }
 
+export interface PlaceSummary {
+    _id: string;
+    title: string;
+    type: Place['type'];
+}
+
+export interface CuratedCorner {
+    _key?: string;
+    title: string;
+    description?: string | null;
+    imageUrl?: string | null;
+    imageAlt?: string | null;
+}
+
+export interface DestinationDossier {
+    _id: string;
+    name: string;
+    country: string;
+    slug: string;
+    tagline?: string | null;
+    vibeSummary?: string | null;
+    bestSeason?: string | null;
+    heroImageUrl?: string | null;
+    heroImageAlt?: string | null;
+    curatedCorners: CuratedCorner[];
+    places: PlaceSummary[];
+}
+
 export interface Coordinates {
     lat?: number | null;
     lng?: number | null;

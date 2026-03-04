@@ -1,19 +1,72 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from 'vitest';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { AtlasMap } from './AtlasMap';
 import type { GeoFeatureCollection } from '@/lib/types';
 
+const originalLocation = window.location;
+const assignMock = vi.fn();
+
+beforeAll(() => {
+    Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: {
+            ...originalLocation,
+            assign: assignMock,
+        },
+    });
+});
+
+afterAll(() => {
+    Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: originalLocation,
+    });
+});
+
 afterEach(() => {
     cleanup();
+    assignMock.mockReset();
 });
 
 // Mock react-map-gl/mapbox to render simple divs for testing
 vi.mock('react-map-gl/mapbox', () => ({
-    default: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => (
-        <div data-testid="map-container" data-style={props.mapStyle as string}>
-            {children}
-        </div>
-    ),
+    default: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
+        const onClick = props.onClick as ((event: unknown) => void) | undefined;
+
+        return (
+            <div data-testid="map-container" data-style={props.mapStyle as string}>
+                <button
+                    type="button"
+                    data-testid="trigger-point-click"
+                    onClick={() =>
+                        onClick?.({
+                            features: [
+                                {
+                                    layer: { id: 'unclustered-point' },
+                                    properties: { slug: 'kyoto' },
+                                },
+                            ],
+                        })
+                    }
+                />
+                <button
+                    type="button"
+                    data-testid="trigger-cluster-click"
+                    onClick={() =>
+                        onClick?.({
+                            features: [
+                                {
+                                    layer: { id: 'clusters' },
+                                    properties: { point_count: 4 },
+                                },
+                            ],
+                        })
+                    }
+                />
+                {children}
+            </div>
+        );
+    },
     Source: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => (
         <div data-testid="map-source" data-source-id={props.id as string}>
             {children}
@@ -69,5 +122,19 @@ describe('AtlasMap', () => {
     it('handles empty data gracefully', () => {
         render(<AtlasMap destinations={emptyCollection} />);
         expect(screen.getByTestId('map-container')).toBeInTheDocument();
+    });
+
+    it('navigates to a destination dossier when an unclustered point is clicked', () => {
+        render(<AtlasMap destinations={sampleCollection} />);
+
+        fireEvent.click(screen.getByTestId('trigger-point-click'));
+        expect(assignMock).toHaveBeenCalledWith('/destinations/kyoto');
+    });
+
+    it('does not navigate when a cluster is clicked', () => {
+        render(<AtlasMap destinations={sampleCollection} />);
+
+        fireEvent.click(screen.getByTestId('trigger-cluster-click'));
+        expect(assignMock).not.toHaveBeenCalled();
     });
 });

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Sanity Doc Sync"
+  short_description: "Query, backup, and sync Sanity documents from local JSON"
+  brand_color: "#14B8A6"
+  default_prompt: "Inspect current Sanity document, back it up, sync from local JSON, then verify key fields."
+policy:
+  allow_implicit_invocation: true

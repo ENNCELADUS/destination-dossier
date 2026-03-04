@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* ===== Aesthetic Atlas — Global Resets ===== */
+
+:root {
+  --color-bg: #0f0f0f;
+  --color-text: #f5f0e8;
+  --color-accent: #d4cfc4;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;          /* Map is full-bleed, no page scroll */
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

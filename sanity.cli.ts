@@ -1,8 +1,11 @@
 import { defineCliConfig } from 'sanity/cli';
+import { resolveSanityConfigEnv } from './src/sanity/env-config';
+
+const { projectId, dataset } = resolveSanityConfigEnv(process.env);
 
 export default defineCliConfig({
   api: {
-    projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '',
-    dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
+    projectId,
+    dataset,
   },
 });

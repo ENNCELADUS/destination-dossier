@@ -1,36 +1,143 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Destination Dossier
 
-## Getting Started
+Next.js app for destination dossiers with Sanity as the primary content source and local JSON runtime artifacts as fallback content.
 
-First, run the development server:
+## Features
+- Interactive map exploration
+- Magazine-style editorial city guides
+- Structured data-driven hotel evaluations
+
+## Prerequisites
+- Node.js (v20 or v22 recommended for Tailwind CSS v4 compatibility)
+- npm
+- Mapbox API Token
+- Sanity Project ID
+
+## Quick Start
+
+### 1) Install dependencies
+
+```bash
+npm ci
+```
+
+### 2) Configure environment
+
+Create `.env.local` with the required values (see `ENV.md` for more details):
+
+```bash
+NEXT_PUBLIC_MAPBOX_TOKEN=pk.your_mapbox_token
+NEXT_PUBLIC_SANITY_PROJECT_ID=your_sanity_project_id
+NEXT_PUBLIC_SANITY_DATASET=production
+NEXT_PUBLIC_SANITY_API_VERSION=2024-03-04
+```
+
+### 3) Run the website
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Useful routes:
+- `/` (map homepage)
+- `/destinations/changsha` (example dossier route)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4) Verify locally
 
-## Learn More
+```bash
+npm run lint
+npm run test
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Content Management (Sanity)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Sanity is the primary source of truth for destination and place content.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Prerequisites
 
-## Deploy on Vercel
+- Set env vars in `.env.local` (project + dataset), see `ENV.md` (line 17).
+- Login once: `npx sanity login`
+- Start Studio: `npx sanity dev`
+- Then open the URL it prints (usually `http://localhost:3333/studio`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Create/Edit a Destination
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. In Studio, open **Destination** document type.
+2. Click **Create new** (or open an existing doc to edit).
+3. Fill required fields:
+   - `name`
+   - `country`
+   - `coordinates.lat` / `coordinates.lng`
+   - `slug`
+4. Optional fields:
+   - `heroImage` (if set, `heroImageAlt` is required)
+   - `tagline`, `vibeSummary`, `bestSeason`
+   - `curatedCorners[]` items (`title` required)
+5. Click **Publish**.
+
+*(Schema reference: `destination.ts`)*
+
+### Create/Edit a Place
+
+1. In Studio, open **Place** document type.
+2. Create new or edit existing.
+3. Fill required fields:
+   - `title`
+   - `type` (HOTEL / RESTAURANT / EXPERIENCE / CURATED_CORNER)
+   - `destination` (reference to a destination doc)
+   - `coordinates.lat` / `coordinates.lng`
+4. If `type = HOTEL`, also required:
+   - `priceTier` (1-4)
+   - `scorecard` (Hotel Scorecard object)
+5. Click **Publish**.
+
+*(Schema reference: `place.ts`, `hotelScorecard.ts`)*
+
+#### Hotel Scorecard format (HOTEL only)
+
+- **dimensions**: design/service/location/food/value/amenities/vibe/sleepQuality (all 1-10)
+- **pros[]**, **cons[]**
+- **worthItIndex** (boolean)
+- **verdict** (text)
+
+### Verify in app
+
+1. Run app: `npm run dev`
+2. Check destination page: `http://localhost:3000/destinations/<slug>`
+3. Check map pin appears on `/` (needs valid destination/place coordinates).
+
+## Add New Runtime Artifacts (Fallback Destination JSON)
+
+Use runtime artifacts only for fallback destination content.
+
+1. Add a file under `src/content/destinations/` named like:
+   - `my-city.destination.json`
+2. Include required fields:
+   - `_id`, `name`, `country`, `coordinates.lat`, `coordinates.lng`, `slug`
+3. Register the artifact in `src/lib/runtime-content.ts`:
+   - import the JSON file
+   - add it to `runtimeDestinationArtifacts`
+4. Validate:
+   - `npm run test`
+   - `npm run lint`
+5. Smoke check in browser:
+   - `/destinations/<slug>`
+   - `/` map pin appears for the artifact coordinates
+
+Example artifact shape:
+
+```json
+{
+  "_id": "destination-kyoto",
+  "_type": "destination",
+  "name": "Kyoto",
+  "country": "Japan",
+  "coordinates": { "lat": 35.0116, "lng": 135.7681 },
+  "slug": { "_type": "slug", "current": "kyoto" },
+  "tagline": "A short editorial tagline.",
+  "vibeSummary": "A short vibe summary.",
+  "bestSeason": "Spring and autumn."
+}
+```

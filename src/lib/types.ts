@@ -23,7 +23,7 @@ export interface Place {
     slug?: DestinationSlug;
 }
 
-export type MapFeatureKind = 'destination' | 'place';
+type MapFeatureKind = 'destination' | 'place';
 
 export type MapFilterTag =
     | 'design-hotel'

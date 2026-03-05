@@ -1,5 +1,5 @@
 {
-  "name": "temp-next-app",
+  "name": "destination-dossier",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -20,11 +20,11 @@
     "framer-motion": "^12.34.5",
     "mapbox-gl": "^3.19.0",
     "next": "15.5.12",
-    "next-sanity": "^9.12.3",
+    "next-sanity": "^12.1.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-map-gl": "^8.1.0",
-    "sanity": "^3.99.0"
+    "sanity": "^5.13.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

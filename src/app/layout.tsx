@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './globals.css';
+import { NavBar } from '@/components/NavBar';
 
 const inter = localFont({
     src: [
@@ -33,7 +34,11 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en">
-            <body className={inter.variable}>{children}</body>
+            <body className={inter.variable}>
+                <NavBar />
+                {children}
+            </body>
         </html>
     );
 }
+

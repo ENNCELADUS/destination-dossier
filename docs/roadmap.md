@@ -55,17 +55,17 @@ This roadmap outlines the phased implementation plan for **"Curated Coordinates"
 ## Phase 3: Editorial Content (Destination Dossier & Collections)
 **Goal:** Develop the magazine-style layout for cities and thematic curations.
 **Estimated Complexity:** Medium
-**Stage Status:** `In progress`
+**Stage Status:** `Complete`
 
 ### Key Deliverables
-- [ ] **Destination Dossier Page:**
+- [x] **Destination Dossier Page:**
   - [x] Implement the Hero Section (full-screen image/video with typography).
-  - [ ] Render Portable Text from Sanity for the editorial content (Vibe & Season, Curated Corners).
-  - [ ] Build the "Where to Stay" grid/carousel linking to specific hotels.
-- [ ] **The Collections Page:**
-  - [ ] Create thematic lists (e.g., "Minimalist Retreats", "Top Breakfasts").
-  - [ ] Implement rich media galleries utilizing Mux for videos and Sanity Image CDN.
-
+  - [x] Render Portable Text from Sanity for the editorial content (Vibe & Season, Curated Corners).
+  - [x] Build the "Where to Stay" grid/carousel linking to specific hotels.
+- [x] **The Collections Page:**
+  - [x] Create thematic lists (e.g., "Minimalist Retreats", "Top Breakfasts").
+  - [x] Implement rich media galleries utilizing Mux for videos and Sanity Image CDN.
+  
 ### Dependencies
 - Phase 1 (Frontend architecture and Sanity Portable Text components).
 

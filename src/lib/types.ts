@@ -2,6 +2,8 @@
 // Shared TypeScript types for the Aesthetic Atlas
 // ------------------------------------------------------------------
 
+import type { PortableTextBlock } from 'sanity';
+
 /** Sanity Destination document (partial projection) */
 export interface Destination {
     _id: string;
@@ -36,6 +38,20 @@ export interface PlaceSummary {
     _id: string;
     title: string;
     type: Place['type'];
+    coverImageUrl?: string | null;
+    priceTier?: number | null;
+}
+
+export type CollectionMediaType = 'image' | 'muxVideo';
+
+export interface CollectionMedia {
+    _key?: string;
+    mediaType: CollectionMediaType;
+    imageUrl?: string | null;
+    muxPlaybackId?: string | null;
+    posterImageUrl?: string | null;
+    alt?: string | null;
+    caption?: string | null;
 }
 
 export interface CuratedCorner {
@@ -56,8 +72,30 @@ export interface DestinationDossier {
     bestSeason?: string | null;
     heroImageUrl?: string | null;
     heroImageAlt?: string | null;
+    overview?: PortableTextBlock[] | null;
     curatedCorners: CuratedCorner[];
     places: PlaceSummary[];
+}
+
+/** Sanity Collection document */
+export interface Collection {
+    _id: string;
+    title: string;
+    slug: string;
+    description: string;
+    coverImageUrl?: string | null;
+    mediaGallery?: CollectionMedia[] | null;
+    places: PlaceSummary[];
+}
+
+/** Sanity Collection listing projection */
+export interface CollectionSummary {
+    _id: string;
+    title: string;
+    slug: string;
+    description: string;
+    coverImageUrl?: string | null;
+    placeCount: number;
 }
 
 export interface Coordinates {

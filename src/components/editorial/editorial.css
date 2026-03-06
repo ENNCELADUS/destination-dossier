@@ -1,0 +1,73 @@
+/* ===== Editorial Content Typography ===== */
+
+.editorial-content {
+  max-width: 740px;
+  margin: 0 auto;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--color-text);
+}
+
+.editorial-content p {
+  margin-bottom: 1.4em;
+  opacity: 0.92;
+}
+
+.editorial-content h2 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin: 2em 0 0.6em;
+  letter-spacing: -0.01em;
+}
+
+.editorial-content h3 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 1.6em 0 0.5em;
+}
+
+.editorial-content h4 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 1.4em 0 0.4em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.editorial-content blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding: 0.6em 0 0.6em 1.4em;
+  margin: 1.6em 0;
+  font-style: italic;
+  opacity: 0.88;
+}
+
+.editorial-content a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity 0.2s ease;
+}
+
+.editorial-content a:hover {
+  opacity: 0.7;
+}
+
+.editorial-content ul,
+.editorial-content ol {
+  padding-left: 1.4em;
+  margin-bottom: 1.4em;
+}
+
+.editorial-content li {
+  margin-bottom: 0.4em;
+}
+
+.editorial-content strong {
+  font-weight: 600;
+}
+
+.editorial-content em {
+  font-style: italic;
+}

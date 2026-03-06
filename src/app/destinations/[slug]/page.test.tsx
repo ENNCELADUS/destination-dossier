@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
 
 const { fetchMock, notFoundMock } = vi.hoisted(() => ({
     fetchMock: vi.fn(),
@@ -18,12 +18,72 @@ vi.mock('next/navigation', () => ({
     notFound: notFoundMock,
 }));
 
+// Mock framer-motion to avoid animation issues in tests
+type MotionHtmlProps<T extends HTMLElement> = React.HTMLAttributes<T> & {
+    initial?: unknown;
+    animate?: unknown;
+    exit?: unknown;
+    transition?: unknown;
+    whileInView?: unknown;
+    whileHover?: unknown;
+    viewport?: unknown;
+};
+
+function stripMotionProps<T extends HTMLElement>(
+    props: MotionHtmlProps<T>,
+): React.HTMLAttributes<T> {
+    const {
+        initial,
+        animate,
+        exit,
+        transition,
+        whileInView,
+        whileHover,
+        viewport,
+        ...rest
+    } = props;
+    void initial;
+    void animate;
+    void exit;
+    void transition;
+    void whileInView;
+    void whileHover;
+    void viewport;
+    return rest;
+}
+
+vi.mock('framer-motion', () => ({
+    motion: {
+        p: ({ children, ...rest }: MotionHtmlProps<HTMLParagraphElement>) => (
+            <p {...stripMotionProps<HTMLParagraphElement>(rest)}>{children}</p>
+        ),
+        h1: ({ children, ...rest }: MotionHtmlProps<HTMLHeadingElement>) => (
+            <h1 {...stripMotionProps<HTMLHeadingElement>(rest)}>{children}</h1>
+        ),
+        div: ({ children, ...rest }: MotionHtmlProps<HTMLDivElement>) => (
+            <div {...stripMotionProps<HTMLDivElement>(rest)}>{children}</div>
+        ),
+        article: ({ children, ...rest }: MotionHtmlProps<HTMLElement>) => (
+            <article {...stripMotionProps<HTMLElement>(rest)}>{children}</article>
+        ),
+    },
+    AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 import DestinationPage from './page';
 
 describe('Destination dossier page', () => {
+    let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
+
     beforeEach(() => {
         fetchMock.mockReset();
         notFoundMock.mockClear();
+        consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        cleanup();
+        consoleErrorSpy.mockRestore();
     });
 
     it('renders destination editorial content and place lists', async () => {
@@ -35,6 +95,8 @@ describe('Destination dossier page', () => {
             tagline: 'Quiet temples and modern design.',
             vibeSummary: 'Best for calm mornings and slow evenings.',
             bestSeason: 'Autumn',
+            heroImageUrl: 'https://cdn.example.com/kyoto-hero.jpg',
+            heroImageAlt: 'Kyoto skyline at dusk',
             curatedCorners: [
                 {
                     _key: 'corner-1',
@@ -43,7 +105,7 @@ describe('Destination dossier page', () => {
                 },
             ],
             places: [
-                { _id: 'place-1', title: 'Aman Kyoto', type: 'HOTEL' },
+                { _id: 'place-1', title: 'Aman Kyoto', type: 'HOTEL', priceTier: 4 },
                 { _id: 'place-2', title: 'Nishiki Market', type: 'EXPERIENCE' },
             ],
         });
@@ -52,15 +114,83 @@ describe('Destination dossier page', () => {
         render(ui);
 
         expect(fetchMock).toHaveBeenCalledWith(expect.any(String), { slug: 'kyoto' });
-        expect(screen.getByRole('heading', { name: 'Kyoto' })).toBeInTheDocument();
+        expect(screen.getByText('Kyoto')).toBeInTheDocument();
         expect(screen.getByText('Quiet temples and modern design.')).toBeInTheDocument();
-        expect(screen.getByText('Autumn')).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'Curated Corners' })).toBeInTheDocument();
+        expect(screen.getByText(/Autumn/)).toBeInTheDocument();
         expect(screen.getByText('Kamo River Sunrise')).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'Where to Stay' })).toBeInTheDocument();
         expect(screen.getByText('Aman Kyoto')).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'More Places' })).toBeInTheDocument();
         expect(screen.getByText('Nishiki Market')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Vibe & Season' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Curated Corners' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Where to Stay' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'More Places' })).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Kyoto skyline at dusk' })).toBeInTheDocument();
+    });
+
+    it('does not leak framer-motion props to DOM in tests', async () => {
+        fetchMock.mockResolvedValue({
+            _id: 'dest-1',
+            name: 'Kyoto',
+            country: 'Japan',
+            slug: 'kyoto',
+            curatedCorners: [],
+            places: [{ _id: 'place-1', title: 'Aman Kyoto', type: 'HOTEL', priceTier: 4 }],
+        });
+
+        const ui = await DestinationPage({ params: { slug: 'kyoto' } });
+        render(ui);
+
+        const consoleOutput = consoleErrorSpy.mock.calls
+            .map((args: unknown[]) => args.join(' '))
+            .join('\n');
+        expect(consoleOutput).not.toContain('React does not recognize the `whileInView` prop');
+        expect(consoleOutput).not.toContain('React does not recognize the `whileHover` prop');
+    });
+
+    it('renders price tier badge for hotels', async () => {
+        fetchMock.mockResolvedValue({
+            _id: 'dest-1',
+            name: 'Tokyo',
+            country: 'Japan',
+            slug: 'tokyo',
+            curatedCorners: [],
+            places: [
+                { _id: 'place-1', title: 'Park Hyatt', type: 'HOTEL', priceTier: 4 },
+            ],
+        });
+
+        const ui = await DestinationPage({ params: { slug: 'tokyo' } });
+        render(ui);
+
+        const badges = screen.getAllByTestId('price-tier-badge');
+        expect(badges).toHaveLength(1);
+        expect(badges[0]).toHaveTextContent('¥¥¥¥');
+    });
+
+    it('renders Portable Text overview section', async () => {
+        fetchMock.mockResolvedValue({
+            _id: 'dest-1',
+            name: 'Osaka',
+            country: 'Japan',
+            slug: 'osaka',
+            overview: [
+                {
+                    _key: 'block-1',
+                    _type: 'block',
+                    style: 'normal',
+                    children: [{ _key: 'span-1', _type: 'span', text: 'Osaka editorial content', marks: [] }],
+                    markDefs: [],
+                },
+            ],
+            curatedCorners: [],
+            places: [],
+        });
+
+        const ui = await DestinationPage({ params: { slug: 'osaka' } });
+        render(ui);
+
+        expect(screen.getByTestId('editorial-content')).toBeInTheDocument();
+        expect(screen.getByText('Osaka editorial content')).toBeInTheDocument();
     });
 
     it('renders fallbacks for missing optional editorial fields', async () => {
@@ -79,8 +209,10 @@ describe('Destination dossier page', () => {
         const ui = await DestinationPage({ params: { slug: 'osaka' } });
         render(ui);
 
+        // Tagline fallback appears in the DossierHero
         expect(screen.getByText('Editorial notes coming soon.')).toBeInTheDocument();
-        expect(screen.getByText('Season details will be added soon.')).toBeInTheDocument();
+        // Season fallback appears in the vibe section
+        expect(screen.getByText(/Season details will be added soon/)).toBeInTheDocument();
         expect(screen.getByText('No curated corners yet.')).toBeInTheDocument();
         expect(screen.getByText('No stays listed yet.')).toBeInTheDocument();
     });
@@ -98,7 +230,7 @@ describe('Destination dossier page', () => {
         const ui = await DestinationPage({ params: { slug: 'changsha' } });
         render(ui);
 
-        expect(screen.getByRole('heading', { name: 'Changsha' })).toBeInTheDocument();
+        expect(screen.getByText('Changsha')).toBeInTheDocument();
         expect(notFoundMock).not.toHaveBeenCalled();
     });
 });

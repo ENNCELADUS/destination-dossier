@@ -1,6 +1,6 @@
 type EnvValue = string | undefined;
 
-type SanityEnv = {
+type SanityEnv = Record<string, string | undefined> & {
   NEXT_PUBLIC_SANITY_PROJECT_ID?: EnvValue;
   SANITY_STUDIO_PROJECT_ID?: EnvValue;
   SANITY_PROJECT_ID?: EnvValue;

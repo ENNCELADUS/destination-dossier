@@ -1,4 +1,5 @@
 import type { Destination, DestinationDossier, DestinationSlug } from './types';
+import type { PortableTextBlock } from 'sanity';
 import changshaDestination from '@/content/destinations/changsha.destination.json';
 
 type RuntimeCuratedCorner = {
@@ -23,6 +24,7 @@ type RuntimeDestinationArtifact = {
   bestSeason?: string;
   heroImageUrl?: string;
   heroImageAlt?: string;
+  overview?: PortableTextBlock[];
   curatedCorners?: RuntimeCuratedCorner[];
 };
 
@@ -58,6 +60,7 @@ function toDestinationDossier(artifact: RuntimeDestinationArtifact): Destination
     bestSeason: artifact.bestSeason ?? null,
     heroImageUrl: artifact.heroImageUrl ?? null,
     heroImageAlt: artifact.heroImageAlt ?? null,
+    overview: artifact.overview ?? null,
     curatedCorners: (artifact.curatedCorners ?? [])
       .filter((corner) => typeof corner.title === 'string' && corner.title.trim().length > 0)
       .map((corner) => ({

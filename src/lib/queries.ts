@@ -34,6 +34,7 @@ export const DESTINATION_BY_SLUG_QUERY = `*[_type == "destination" && slug.curre
   bestSeason,
   "heroImageUrl": heroImage.asset->url,
   heroImageAlt,
+  overview,
   "curatedCorners": curatedCorners[]{
     _key,
     title,
@@ -44,6 +45,43 @@ export const DESTINATION_BY_SLUG_QUERY = `*[_type == "destination" && slug.curre
   "places": *[_type == "place" && destination._ref == ^._id] | order(title asc){
     _id,
     title,
-    type
+    type,
+    "coverImageUrl": gallery[0].asset->url,
+    priceTier
+  }
+}`;
+
+/** Fetch all published collections */
+export const COLLECTIONS_QUERY = `*[_type == "collection"] | order(title asc){
+  _id,
+  title,
+  "slug": slug.current,
+  description,
+  "coverImageUrl": coverImage.asset->url,
+  "placeCount": count(curatedPlaces)
+}`;
+
+/** Fetch one collection by slug with its curated places */
+export const COLLECTION_BY_SLUG_QUERY = `*[_type == "collection" && slug.current == $slug][0]{
+  _id,
+  title,
+  "slug": slug.current,
+  description,
+  "coverImageUrl": coverImage.asset->url,
+  "mediaGallery": mediaGallery[]{
+    _key,
+    mediaType,
+    alt,
+    caption,
+    "imageUrl": image.asset->url,
+    muxPlaybackId,
+    "posterImageUrl": posterImage.asset->url
+  },
+  "places": curatedPlaces[]->{
+    _id,
+    title,
+    type,
+    "coverImageUrl": gallery[0].asset->url,
+    priceTier
   }
 }`;

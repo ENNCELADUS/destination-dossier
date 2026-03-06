@@ -80,6 +80,13 @@ export const destinationSchema = defineType({
       validation: (rule) => rule.max(220),
     }),
     defineField({
+      name: 'overview',
+      title: 'Overview',
+      description: 'Editorial overview content for the destination dossier page.',
+      type: 'array',
+      of: [defineArrayMember({ type: 'block' })],
+    }),
+    defineField({
       name: 'curatedCorners',
       title: 'Curated Corners',
       type: 'array',

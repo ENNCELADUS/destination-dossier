@@ -112,22 +112,33 @@ export function toggleTagValue(
         : [...values, value];
 }
 
+/**
+ * Build stable destination picker options from geo features with valid slugs.
+ * Results are alphabetically sorted by destination name.
+ */
 export function getDestinationOptions(
     destinations: GeoFeatureCollection,
 ): DestinationOption[] {
-    return destinations.features
-        .map((feature) => {
+    const options: Array<DestinationOption | null> = destinations.features
+        .map((feature): DestinationOption | null => {
             const slug = getFeatureSlug(feature);
             if (!slug) {
                 return null;
             }
 
-            return {
+            const option: DestinationOption = {
                 slug,
                 name: feature.properties.name,
-                country: feature.properties.country,
-            } satisfies DestinationOption;
-        })
+            };
+
+            if (feature.properties.country) {
+                option.country = feature.properties.country;
+            }
+
+            return option;
+        });
+
+    return options
         .filter((item): item is DestinationOption => item !== null)
         .sort((a, b) => a.name.localeCompare(b.name));
 }

@@ -78,13 +78,13 @@ This roadmap outlines the phased implementation plan for **"Curated Coordinates"
 ## Phase 4: Structured Data (The Hotel Scorecard)
 **Goal:** Implement the hard-core, data-driven hotel evaluation component with custom data visualizations.
 **Estimated Complexity:** High
-**Stage Status:** `Not started`
+**Stage Status:** `Complete`
 
 ### Key Deliverables
-- [ ] **The Glance Component:** Render basic hotel data (price tier, dates, quick summary).
-- [ ] **Radar Chart Implementation:** Use `visx` to build a highly customized, branded 8-dimension radar chart (Design, Service, Location, Food, Value, Amenities, Vibe, Sleep Quality).
-- [ ] **The Breakdown:** Display the "Pros & Cons" (红黑榜) and the detailed Photo Gallery.
-- [ ] **"Worth it?" Index:** Prominently display the final verdict (Yes/No/Maybe) as a strong personal recommendation indicator.
+- [x] **The Glance Component:** Render basic hotel data (price tier, dates, quick summary).
+- [x] **Radar Chart Implementation:** Use `visx` to build a highly customized, branded 8-dimension radar chart (Design, Service, Location, Food, Value, Amenities, Vibe, Sleep Quality).
+- [x] **The Breakdown:** Display the "Pros & Cons" (红黑榜) and the detailed Photo Gallery.
+- [x] **"Worth it?" Index:** Prominently display the final verdict (Yes/No/Maybe) as a strong personal recommendation indicator.
 
 ### Dependencies
 - Phase 1 (HotelScorecard schema) and Phase 3 (UI consistency).

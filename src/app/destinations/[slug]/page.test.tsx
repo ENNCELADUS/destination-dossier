@@ -18,6 +18,12 @@ vi.mock('next/navigation', () => ({
     notFound: notFoundMock,
 }));
 
+vi.mock('next/link', () => ({
+    default: ({ children, href, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+        <a href={href} {...rest}>{children}</a>
+    ),
+}));
+
 // Mock framer-motion to avoid animation issues in tests
 type MotionHtmlProps<T extends HTMLElement> = React.HTMLAttributes<T> & {
     initial?: unknown;
@@ -105,7 +111,7 @@ describe('Destination dossier page', () => {
                 },
             ],
             places: [
-                { _id: 'place-1', title: 'Aman Kyoto', type: 'HOTEL', priceTier: 4 },
+                { _id: 'place-1', title: 'Aman Kyoto', type: 'HOTEL', slug: 'aman-kyoto', priceTier: 4 },
                 { _id: 'place-2', title: 'Nishiki Market', type: 'EXPERIENCE' },
             ],
         });
@@ -134,7 +140,7 @@ describe('Destination dossier page', () => {
             country: 'Japan',
             slug: 'kyoto',
             curatedCorners: [],
-            places: [{ _id: 'place-1', title: 'Aman Kyoto', type: 'HOTEL', priceTier: 4 }],
+            places: [{ _id: 'place-1', title: 'Aman Kyoto', type: 'HOTEL', slug: 'aman-kyoto', priceTier: 4 }],
         });
 
         const ui = await DestinationPage({ params: { slug: 'kyoto' } });
@@ -155,7 +161,7 @@ describe('Destination dossier page', () => {
             slug: 'tokyo',
             curatedCorners: [],
             places: [
-                { _id: 'place-1', title: 'Park Hyatt', type: 'HOTEL', priceTier: 4 },
+                { _id: 'place-1', title: 'Park Hyatt', type: 'HOTEL', slug: 'park-hyatt-tokyo', priceTier: 4 },
             ],
         });
 
@@ -165,6 +171,27 @@ describe('Destination dossier page', () => {
         const badges = screen.getAllByTestId('price-tier-badge');
         expect(badges).toHaveLength(1);
         expect(badges[0]).toHaveTextContent('¥¥¥¥');
+    });
+
+    it('links hotel cards to hotel detail pages when slugs are available', async () => {
+        fetchMock.mockResolvedValue({
+            _id: 'dest-3',
+            name: 'Kyoto',
+            country: 'Japan',
+            slug: 'kyoto',
+            curatedCorners: [],
+            places: [
+                { _id: 'place-1', title: 'Aman Kyoto', type: 'HOTEL', slug: 'aman-kyoto', priceTier: 4 },
+            ],
+        });
+
+        const ui = await DestinationPage({ params: { slug: 'kyoto' } });
+        render(ui);
+
+        expect(screen.getByRole('link', { name: /Aman Kyoto/i })).toHaveAttribute(
+            'href',
+            '/hotels/aman-kyoto',
+        );
     });
 
     it('renders Portable Text overview section', async () => {

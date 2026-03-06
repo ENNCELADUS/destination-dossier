@@ -46,6 +46,7 @@ export const DESTINATION_BY_SLUG_QUERY = `*[_type == "destination" && slug.curre
     _id,
     title,
     type,
+    "slug": slug.current,
     "coverImageUrl": gallery[0].asset->url,
     priceTier
   }
@@ -81,7 +82,45 @@ export const COLLECTION_BY_SLUG_QUERY = `*[_type == "collection" && slug.current
     _id,
     title,
     type,
+    "slug": slug.current,
     "coverImageUrl": gallery[0].asset->url,
     priceTier
+  }
+}`;
+
+/** Fetch one hotel by slug for the scorecard detail page */
+export const HOTEL_BY_SLUG_QUERY = `*[_type == "place" && type == "HOTEL" && slug.current == $slug][0]{
+  _id,
+  title,
+  type,
+  "slug": slug.current,
+  "coverImageUrl": gallery[0].asset->url,
+  "gallery": gallery[]{
+    _key,
+    "url": asset->url
+  },
+  description,
+  priceTier,
+  stayDateLabel,
+  "destination": destination->{
+    name,
+    country,
+    "slug": slug.current
+  },
+  "scorecard": scorecard{
+    "dimensions": dimensions{
+      design,
+      service,
+      location,
+      food,
+      value,
+      amenities,
+      vibe,
+      sleepQuality
+    },
+    pros,
+    cons,
+    worthItIndex,
+    verdict
   }
 }`;

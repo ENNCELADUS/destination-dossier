@@ -34,6 +34,23 @@ export const placeSchema = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'slug',
+      title: 'Slug',
+      type: 'slug',
+      options: { source: 'title', maxLength: 96 },
+      validation: (rule) =>
+        rule.custom((value, context) => {
+          const hotelType = isHotel(context.document as PlaceDocumentLike | undefined);
+          const current = (value as { current?: unknown } | undefined)?.current;
+
+          if (hotelType && (typeof current !== 'string' || current.trim().length === 0)) {
+            return 'Slug is required when place type is HOTEL';
+          }
+
+          return true;
+        }),
+    }),
+    defineField({
       name: 'destination',
       title: 'Destination',
       type: 'reference',
@@ -101,6 +118,27 @@ export const placeSchema = defineType({
 
             return true;
           }),
+    }),
+    defineField({
+      name: 'stayDateLabel',
+      title: 'Stay Dates',
+      type: 'string',
+      hidden: ({ document }) => !isHotel(document as PlaceDocumentLike | undefined),
+      validation: (rule) =>
+        rule.max(120).custom((value, context) => {
+          const hotelType = isHotel(context.document as PlaceDocumentLike | undefined);
+          const current = typeof value === 'string' ? value.trim() : '';
+
+          if (hotelType && current.length === 0) {
+            return 'Stay dates are required for hotels';
+          }
+
+          if (!hotelType && current.length > 0) {
+            return 'Stay dates can only be set for hotels';
+          }
+
+          return true;
+        }),
     }),
     defineField({
       name: 'scorecard',

@@ -80,6 +80,7 @@ interface Place {
   description: PortableText;
   scorecard?: HotelScorecard; // Only present if type === 'HOTEL'
   priceTier: 1 | 2 | 3 | 4;
+  stayDateLabel: string; // e.g. "April 2025"
 }
 
 interface HotelScorecard {
@@ -95,7 +96,7 @@ interface HotelScorecard {
   };
   pros: string[];
   cons: string[];
-  worthItIndex: boolean;
+  worthItIndex: 'yes' | 'maybe' | 'no';
   verdict: string;
 }
 

@@ -88,7 +88,15 @@ export const hotelScorecardSchema = defineType({
     defineField({
       name: 'worthItIndex',
       title: 'Worth It Index',
-      type: 'boolean',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Yes', value: 'yes' },
+          { title: 'Maybe', value: 'maybe' },
+          { title: 'No', value: 'no' },
+        ],
+        layout: 'radio',
+      },
       validation: (rule) => rule.required(),
     }),
     defineField({

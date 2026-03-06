@@ -18,6 +18,12 @@ vi.mock('next/navigation', () => ({
     notFound: notFoundMock,
 }));
 
+vi.mock('next/link', () => ({
+    default: ({ children, href, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+        <a href={href} {...rest}>{children}</a>
+    ),
+}));
+
 // Mock framer-motion
 type MotionHtmlProps<T extends HTMLElement> = React.HTMLAttributes<T> & {
     initial?: unknown;
@@ -72,7 +78,7 @@ describe('Collection detail page', () => {
             coverImageUrl: null,
             mediaGallery: [],
             places: [
-                { _id: 'p1', title: 'Aman Kyoto', type: 'HOTEL' },
+                { _id: 'p1', title: 'Aman Kyoto', type: 'HOTEL', slug: 'aman-kyoto' },
                 { _id: 'p2', title: 'Beniya Mukayu', type: 'HOTEL' },
             ],
         });
@@ -84,6 +90,7 @@ describe('Collection detail page', () => {
         expect(screen.getByText('The most serene design hotels.')).toBeInTheDocument();
         expect(screen.getByText('Aman Kyoto')).toBeInTheDocument();
         expect(screen.getByText('Beniya Mukayu')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Aman Kyoto/i })).toHaveAttribute('href', '/hotels/aman-kyoto');
     });
 
     it('renders a mixed media gallery with Sanity images and Mux videos', async () => {

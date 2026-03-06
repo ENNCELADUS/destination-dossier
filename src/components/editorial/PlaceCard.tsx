@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import type { PlaceSummary } from '@/lib/types';
 
 interface PlaceCardProps {
@@ -15,7 +16,7 @@ const typeLabels: Record<string, string> = {
 };
 
 export function PlaceCard({ place }: PlaceCardProps) {
-    return (
+    const content = (
         <motion.article
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -57,5 +58,19 @@ export function PlaceCard({ place }: PlaceCardProps) {
                 </p>
             </div>
         </motion.article>
+    );
+
+    if (place.type !== 'HOTEL' || !place.slug) {
+        return content;
+    }
+
+    return (
+        <Link
+            href={`/hotels/${place.slug}`}
+            style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+            aria-label={place.title}
+        >
+            {content}
+        </Link>
     );
 }

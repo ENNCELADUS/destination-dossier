@@ -4,6 +4,9 @@ import { placeSchema } from './place';
 type SchemaField = {
   name?: string;
   fields?: SchemaField[];
+  options?: {
+    source?: string;
+  };
   validation?: (rule: RuleStub) => unknown;
 };
 
@@ -41,6 +44,12 @@ function createRuleStub() {
 }
 
 describe('place schema', () => {
+  it('defines a slug sourced from title', () => {
+    const slug = getField(placeSchema.fields as SchemaField[], 'slug');
+
+    expect(slug.options?.source).toBe('title');
+  });
+
   it('defines coordinates with bounded latitude and longitude', () => {
     const coordinates = getField(placeSchema.fields as SchemaField[], 'coordinates');
     const lat = getField(coordinates.fields, 'lat');
@@ -68,6 +77,23 @@ describe('place schema', () => {
     expect(customValidator(undefined, { document: { type: 'EXPERIENCE' } })).toBe(true);
   });
 
+  it('enforces hotel-only requirements for stayDateLabel', () => {
+    const stayDateLabel = getField(placeSchema.fields as SchemaField[], 'stayDateLabel');
+    const { rule, customFns } = createRuleStub();
+
+    stayDateLabel.validation?.(rule);
+
+    expect(rule.custom).toHaveBeenCalledTimes(1);
+
+    const customValidator = customFns[0];
+    expect(customValidator(undefined, { document: { type: 'HOTEL' } })).toBe('Stay dates are required for hotels');
+    expect(customValidator('April 2025', { document: { type: 'HOTEL' } })).toBe(true);
+    expect(customValidator('April 2025', { document: { type: 'RESTAURANT' } })).toBe(
+      'Stay dates can only be set for hotels',
+    );
+    expect(customValidator(undefined, { document: { type: 'EXPERIENCE' } })).toBe(true);
+  });
+
   it('enforces hotel-only requirements for scorecard', () => {
     const scorecard = getField(placeSchema.fields as SchemaField[], 'scorecard');
     const { rule, customFns } = createRuleStub();
@@ -84,6 +110,22 @@ describe('place schema', () => {
     expect(customValidator({ dimensions: {} }, { document: { type: 'CURATED_CORNER' } })).toBe(
       'Hotel scorecard can only be set for hotels',
     );
+    expect(customValidator(undefined, { document: { type: 'RESTAURANT' } })).toBe(true);
+  });
+
+  it('requires slugs for hotels only', () => {
+    const slug = getField(placeSchema.fields as SchemaField[], 'slug');
+    const { rule, customFns } = createRuleStub();
+
+    slug.validation?.(rule);
+
+    expect(rule.custom).toHaveBeenCalledTimes(1);
+
+    const customValidator = customFns[0];
+    expect(customValidator(undefined, { document: { type: 'HOTEL' } })).toBe(
+      'Slug is required when place type is HOTEL',
+    );
+    expect(customValidator({ current: 'aman-kyoto' }, { document: { type: 'HOTEL' } })).toBe(true);
     expect(customValidator(undefined, { document: { type: 'RESTAURANT' } })).toBe(true);
   });
 });

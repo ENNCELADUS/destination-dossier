@@ -38,8 +38,56 @@ export interface PlaceSummary {
     _id: string;
     title: string;
     type: Place['type'];
+    slug?: string | null;
     coverImageUrl?: string | null;
     priceTier?: number | null;
+}
+
+export type HotelWorthItIndex = 'yes' | 'maybe' | 'no';
+export type HotelWorthItIndexInput = HotelWorthItIndex | boolean;
+
+export interface HotelScoreDimensions {
+    design: number;
+    service: number;
+    location: number;
+    food: number;
+    value: number;
+    amenities: number;
+    vibe: number;
+    sleepQuality: number;
+}
+
+export interface HotelScorecard {
+    dimensions: HotelScoreDimensions;
+    pros: string[];
+    cons: string[];
+    worthItIndex: HotelWorthItIndexInput;
+    verdict: string;
+}
+
+export interface HotelGalleryImage {
+    _key?: string;
+    url: string;
+}
+
+export interface HotelDestinationReference {
+    name: string;
+    slug: string;
+    country: string;
+}
+
+export interface HotelDetail {
+    _id: string;
+    title: string;
+    slug: string;
+    type: 'HOTEL';
+    coverImageUrl?: string | null;
+    gallery: HotelGalleryImage[];
+    description?: PortableTextBlock[] | null;
+    priceTier?: number | null;
+    stayDateLabel?: string | null;
+    destination?: HotelDestinationReference | null;
+    scorecard?: HotelScorecard | null;
 }
 
 export type CollectionMediaType = 'image' | 'muxVideo';

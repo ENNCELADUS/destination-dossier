@@ -4,6 +4,10 @@ import { hotelScorecardSchema } from './hotelScorecard';
 type SchemaField = {
   name?: string;
   fields?: SchemaField[];
+  type?: string;
+  options?: {
+    list?: Array<{ value?: string }>;
+  };
   validation?: (rule: RuleStub) => unknown;
 };
 
@@ -78,6 +82,8 @@ describe('hotelScorecard schema', () => {
     worthItIndex.validation?.(worthItRule);
     verdict.validation?.(verdictRule);
 
+    expect(worthItIndex.type).toBe('string');
+    expect(worthItIndex.options?.list?.map((option) => option.value)).toEqual(['yes', 'maybe', 'no']);
     expect(worthItRule.required).toHaveBeenCalledTimes(1);
     expect(verdictRule.required).toHaveBeenCalledTimes(1);
     expect(verdictRule.min).toHaveBeenCalledWith(10);

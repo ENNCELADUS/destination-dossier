@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import type { PlaceSummary } from '@/lib/types';
 
 interface HotelCardProps {
@@ -14,8 +15,7 @@ function priceTierLabel(tier: number | null | undefined): string {
 
 export function HotelCard({ place }: HotelCardProps) {
     const tierLabel = priceTierLabel(place.priceTier);
-
-    return (
+    const content = (
         <motion.article
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -87,5 +87,19 @@ export function HotelCard({ place }: HotelCardProps) {
                 </p>
             </div>
         </motion.article>
+    );
+
+    if (!place.slug) {
+        return content;
+    }
+
+    return (
+        <Link
+            href={`/hotels/${place.slug}`}
+            style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+            aria-label={place.title}
+        >
+            {content}
+        </Link>
     );
 }

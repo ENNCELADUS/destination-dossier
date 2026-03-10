@@ -12,12 +12,16 @@
     background-position: center;
     display: flex;
     align-items: flex-end;
+    position: relative;
+    overflow: hidden;
 }
 
 .hotel-detail-hero__content {
     width: min(1040px, 100%);
     margin: 0 auto;
     padding: clamp(28px, 6vw, 72px) clamp(20px, 4vw, 48px);
+    position: relative;
+    z-index: 1;
 }
 
 .hotel-detail-kicker {

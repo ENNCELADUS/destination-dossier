@@ -1,16 +1,19 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { client } from '@/sanity/client';
+import { PageReveal } from '@/components/animation/PageReveal';
 import { PortableTextRenderer } from '@/components/editorial/PortableTextRenderer';
 import { HotelRadarChart } from '@/components/hotels/HotelRadarChart';
 import { WorthItBadge } from '@/components/hotels/WorthItBadge';
+import { buildHotelMetadata } from '@/lib/metadata';
 import { HOTEL_BY_SLUG_QUERY } from '@/lib/queries';
+import { fetchSanityQuery } from '@/lib/sanity-fetch';
 import type { HotelDetail, HotelGalleryImage, HotelScorecard, HotelWorthItIndex } from '@/lib/types';
 import './hotel-detail.css';
 
 interface HotelDetailPageProps {
-    params: Promise<{ slug: string }> | { slug: string };
+    params: Promise<{ slug: string }>;
 }
 
 function hasText(value: unknown): value is string {
@@ -74,6 +77,35 @@ function priceTierLabel(tier: number | null | undefined): string {
     return '¥'.repeat(Math.min(tier, 4));
 }
 
+async function resolveHotelBySlug(slug: string): Promise<HotelDetail | null> {
+    return fetchSanityQuery<HotelDetail | null>(HOTEL_BY_SLUG_QUERY, { slug });
+}
+
+async function resolveHotelBySlugSafely(slug: string): Promise<HotelDetail | null> {
+    try {
+        return await fetchSanityQuery<HotelDetail | null>(HOTEL_BY_SLUG_QUERY, { slug });
+    } catch {
+        return null;
+    }
+}
+
+export async function generateMetadata({ params }: HotelDetailPageProps): Promise<Metadata> {
+    const { slug } = await Promise.resolve(params);
+    const hotel = hasText(slug) ? await resolveHotelBySlugSafely(slug) : null;
+
+    if (!hotel || hotel.type !== 'HOTEL' || !hasText(hotel.title)) {
+        return buildHotelMetadata({
+            title: 'Hotel',
+            slug: hasText(slug) ? slug : 'hotels',
+            coverImageUrl: null,
+            destination: null,
+            scorecard: null,
+        });
+    }
+
+    return buildHotelMetadata(hotel);
+}
+
 export default async function HotelDetailPage({ params }: HotelDetailPageProps) {
     const { slug } = await Promise.resolve(params);
 
@@ -81,7 +113,7 @@ export default async function HotelDetailPage({ params }: HotelDetailPageProps) 
         notFound();
     }
 
-    const hotel = await client.fetch<HotelDetail | null>(HOTEL_BY_SLUG_QUERY, { slug });
+    const hotel = await resolveHotelBySlug(slug);
 
     if (!hotel || hotel.type !== 'HOTEL' || !hasText(hotel.title)) {
         notFound();
@@ -95,15 +127,34 @@ export default async function HotelDetailPage({ params }: HotelDetailPageProps) 
     const gallery = normalizeGallery(hotel.gallery);
 
     return (
-        <main className="hotel-detail-page">
+        <PageReveal className="hotel-detail-page">
             <section
                 className="hotel-detail-hero"
-                style={{
-                    backgroundImage: hotel.coverImageUrl
-                        ? `linear-gradient(to top, rgba(12, 12, 12, 0.94) 0%, rgba(12, 12, 12, 0.5) 48%, rgba(12, 12, 12, 0.22) 100%), url(${hotel.coverImageUrl})`
-                        : 'linear-gradient(135deg, #171513 0%, #111214 100%)',
-                }}
+                style={!hotel.coverImageUrl ? {
+                    background: 'linear-gradient(135deg, #171513 0%, #111214 100%)',
+                } : undefined}
             >
+                {hotel.coverImageUrl ? (
+                    <>
+                        <Image
+                            src={hotel.coverImageUrl}
+                            alt={`${hotel.title} cover image`}
+                            fill
+                            priority
+                            sizes="100vw"
+                            style={{ objectFit: 'cover' }}
+                        />
+                        <div
+                            aria-hidden="true"
+                            style={{
+                                position: 'absolute',
+                                inset: 0,
+                                background:
+                                    'linear-gradient(to top, rgba(12, 12, 12, 0.94) 0%, rgba(12, 12, 12, 0.5) 48%, rgba(12, 12, 12, 0.22) 100%)',
+                            }}
+                        />
+                    </>
+                ) : null}
                 <div className="hotel-detail-hero__content">
                     <p className="hotel-detail-kicker">
                         {hotel.destination?.country ?? 'Hotel'}
@@ -199,7 +250,7 @@ export default async function HotelDetailPage({ params }: HotelDetailPageProps) 
                                 alt={`${hotel.title} detail ${index + 1}`}
                                 width={960}
                                 height={1200}
-                                unoptimized
+                                sizes="(max-width: 767px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                 className="hotel-gallery-image"
                             />
                         ))}
@@ -208,6 +259,6 @@ export default async function HotelDetailPage({ params }: HotelDetailPageProps) 
                     <p className="hotel-breakdown-empty">No gallery images yet.</p>
                 )}
             </section>
-        </main>
+        </PageReveal>
     );
 }

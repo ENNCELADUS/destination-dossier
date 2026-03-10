@@ -8,7 +8,7 @@
 
 /* ---- Section Layout ---- */
 .dossier-section {
-    max-width: 980px;
+    max-width: 1160px;
     margin: 0 auto;
     padding: 40px clamp(20px, 4vw, 48px);
 }
@@ -38,43 +38,63 @@
 
 @media (min-width: 640px) {
     .vibe-season {
-        grid-template-columns: 2fr 1fr;
-        gap: 40px;
+        grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.95fr);
+        gap: clamp(24px, 4vw, 56px);
+        align-items: start;
     }
 }
 
+.vibe-season__summary {
+    min-width: 0;
+}
+
 .vibe-text {
-    font-size: 1.05rem;
-    line-height: 1.75;
+    max-width: 58ch;
+    margin: 0;
+    font-size: clamp(1.02rem, 1.1vw, 1.16rem);
+    line-height: 1.9;
     opacity: 0.9;
     font-weight: 300;
 }
 
-.season-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    background: rgba(245, 240, 232, 0.06);
+.vibe-season__season-card {
+    min-width: 0;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.025));
     border: 1px solid rgba(245, 240, 232, 0.1);
-    font-size: 0.88rem;
-    font-weight: 400;
-    white-space: nowrap;
-    height: fit-content;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.season-badge-label {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.54;
+}
+
+.season-badge-copy {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: rgba(245, 240, 232, 0.86);
+    overflow-wrap: anywhere;
 }
 
 /* ---- Curated Corners Grid ---- */
 .corners-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 18px;
     list-style: none;
 }
 
 @media (min-width: 640px) {
     .corners-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -82,7 +102,7 @@
 .hotel-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 18px;
     list-style: none;
 }
 
@@ -109,7 +129,7 @@
 .places-list {
     list-style: none;
     display: grid;
-    gap: 16px;
+    gap: 18px;
 }
 
 @media (min-width: 480px) {

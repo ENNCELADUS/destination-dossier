@@ -1,9 +1,11 @@
+import type { Metadata } from 'next';
 import { AtlasMap } from '@/components/map/AtlasMap';
 import { buildDestinationGeoJSON, buildPlaceGeoJSON } from '@/lib/map-data';
+import { buildHomeMetadata } from '@/lib/metadata';
 import { DESTINATIONS_QUERY, PLACES_QUERY } from '@/lib/queries';
 import { getRuntimeDestinations } from '@/lib/runtime-content';
+import { fetchSanityQuery } from '@/lib/sanity-fetch';
 import type { Destination, Place } from '@/lib/types';
-import { client } from '@/sanity/client';
 
 function toSlugKey(slug: Destination['slug']): string | null {
     if (typeof slug === 'string' && slug.trim().length > 0) {
@@ -27,6 +29,10 @@ function reportSanityFetchError(resource: 'destinations' | 'places', reason: unk
     console.error(`[HomePage] Failed to fetch ${resource} from Sanity: ${detail}`);
 }
 
+export async function generateMetadata(): Promise<Metadata> {
+    return buildHomeMetadata();
+}
+
 /**
  * Home Page — "The Aesthetic Atlas"
  *
@@ -35,8 +41,8 @@ function reportSanityFetchError(resource: 'destinations' | 'places', reason: unk
  */
 export default async function HomePage() {
     const [destinationResult, placeResult] = await Promise.allSettled([
-        client.fetch<Destination[]>(DESTINATIONS_QUERY),
-        client.fetch<Place[]>(PLACES_QUERY),
+        fetchSanityQuery<Destination[]>(DESTINATIONS_QUERY),
+        fetchSanityQuery<Place[]>(PLACES_QUERY),
     ]);
 
     if (destinationResult.status === 'rejected') {

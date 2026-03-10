@@ -60,6 +60,9 @@ function stripMotionProps<T extends HTMLElement>(
 
 vi.mock('framer-motion', () => ({
     motion: {
+        main: ({ children, ...rest }: MotionHtmlProps<HTMLElement>) => (
+            <main {...stripMotionProps<HTMLElement>(rest)}>{children}</main>
+        ),
         p: ({ children, ...rest }: MotionHtmlProps<HTMLParagraphElement>) => (
             <p {...stripMotionProps<HTMLParagraphElement>(rest)}>{children}</p>
         ),
@@ -74,9 +77,10 @@ vi.mock('framer-motion', () => ({
         ),
     },
     AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+    useReducedMotion: () => false,
 }));
 
-import DestinationPage from './page';
+import DestinationPage, { generateMetadata } from './page';
 
 describe('Destination dossier page', () => {
     let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
@@ -116,7 +120,7 @@ describe('Destination dossier page', () => {
             ],
         });
 
-        const ui = await DestinationPage({ params: { slug: 'kyoto' } });
+        const ui = await DestinationPage({ params: Promise.resolve({ slug: 'kyoto' }) });
         render(ui);
 
         expect(fetchMock).toHaveBeenCalledWith(expect.any(String), { slug: 'kyoto' });
@@ -143,7 +147,7 @@ describe('Destination dossier page', () => {
             places: [{ _id: 'place-1', title: 'Aman Kyoto', type: 'HOTEL', slug: 'aman-kyoto', priceTier: 4 }],
         });
 
-        const ui = await DestinationPage({ params: { slug: 'kyoto' } });
+        const ui = await DestinationPage({ params: Promise.resolve({ slug: 'kyoto' }) });
         render(ui);
 
         const consoleOutput = consoleErrorSpy.mock.calls
@@ -165,7 +169,7 @@ describe('Destination dossier page', () => {
             ],
         });
 
-        const ui = await DestinationPage({ params: { slug: 'tokyo' } });
+        const ui = await DestinationPage({ params: Promise.resolve({ slug: 'tokyo' }) });
         render(ui);
 
         const badges = screen.getAllByTestId('price-tier-badge');
@@ -185,7 +189,7 @@ describe('Destination dossier page', () => {
             ],
         });
 
-        const ui = await DestinationPage({ params: { slug: 'kyoto' } });
+        const ui = await DestinationPage({ params: Promise.resolve({ slug: 'kyoto' }) });
         render(ui);
 
         expect(screen.getByRole('link', { name: /Aman Kyoto/i })).toHaveAttribute(
@@ -213,7 +217,7 @@ describe('Destination dossier page', () => {
             places: [],
         });
 
-        const ui = await DestinationPage({ params: { slug: 'osaka' } });
+        const ui = await DestinationPage({ params: Promise.resolve({ slug: 'osaka' }) });
         render(ui);
 
         expect(screen.getByTestId('editorial-content')).toBeInTheDocument();
@@ -233,7 +237,7 @@ describe('Destination dossier page', () => {
             places: [],
         });
 
-        const ui = await DestinationPage({ params: { slug: 'osaka' } });
+        const ui = await DestinationPage({ params: Promise.resolve({ slug: 'osaka' }) });
         render(ui);
 
         // Tagline fallback appears in the DossierHero
@@ -247,17 +251,48 @@ describe('Destination dossier page', () => {
     it('calls notFound for unknown destination slug', async () => {
         fetchMock.mockResolvedValue(null);
 
-        await expect(DestinationPage({ params: { slug: 'unknown' } })).rejects.toThrow('NEXT_NOT_FOUND');
+        await expect(DestinationPage({ params: Promise.resolve({ slug: 'unknown' }) })).rejects.toThrow('NEXT_NOT_FOUND');
         expect(notFoundMock).toHaveBeenCalledTimes(1);
     });
 
     it('falls back to runtime artifact when Sanity has no matching destination', async () => {
         fetchMock.mockResolvedValue(null);
 
-        const ui = await DestinationPage({ params: { slug: 'changsha' } });
+        const ui = await DestinationPage({ params: Promise.resolve({ slug: 'changsha' }) });
         render(ui);
 
         expect(screen.getByText('Changsha')).toBeInTheDocument();
         expect(notFoundMock).not.toHaveBeenCalled();
+    });
+
+    it('builds destination metadata from Sanity content', async () => {
+        fetchMock.mockResolvedValue({
+            _id: 'dest-1',
+            name: 'Kyoto',
+            country: 'Japan',
+            slug: 'kyoto',
+            tagline: 'Quiet temples and modern design.',
+            vibeSummary: 'Best for calm mornings and slow evenings.',
+            bestSeason: 'Autumn',
+            curatedCorners: [],
+            places: [],
+        });
+
+        const metadata = await generateMetadata({ params: Promise.resolve({ slug: 'kyoto' }) });
+
+        expect(metadata.title).toBe('Kyoto');
+        expect(metadata.description).toContain('Quiet temples and modern design.');
+        expect(metadata.alternates?.canonical).toBe('/destinations/kyoto');
+        expect(metadata.openGraph?.images).toEqual([]);
+    });
+
+    it('falls back to runtime metadata when Sanity has no destination match', async () => {
+        fetchMock.mockResolvedValue(null);
+
+        const metadata = await generateMetadata({ params: Promise.resolve({ slug: 'changsha' }) });
+
+        expect(metadata.title).toBe('Changsha');
+        expect(metadata.description).toContain('长沙');
+        expect(metadata.alternates?.canonical).toBe('/destinations/changsha');
     });
 });

@@ -1,14 +1,41 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { client } from '@/sanity/client';
+import { PageReveal } from '@/components/animation/PageReveal';
 import { buildCollectionMediaGallery } from '@/lib/collection-media';
+import { buildCollectionMetadata } from '@/lib/metadata';
 import { COLLECTION_BY_SLUG_QUERY } from '@/lib/queries';
+import { fetchSanityQuery } from '@/lib/sanity-fetch';
 import type { Collection, PlaceSummary } from '@/lib/types';
 import { CollectionMediaGallery } from '@/components/editorial/CollectionMediaGallery';
 import { PlaceCard } from '@/components/editorial/PlaceCard';
 import '../collections.css';
 
 interface CollectionDetailPageProps {
-    params: Promise<{ slug: string }> | { slug: string };
+    params: Promise<{ slug: string }>;
+}
+
+async function resolveCollectionBySlug(slug: string): Promise<Collection | null> {
+    try {
+        return await fetchSanityQuery<Collection | null>(COLLECTION_BY_SLUG_QUERY, { slug });
+    } catch {
+        return null;
+    }
+}
+
+export async function generateMetadata({ params }: CollectionDetailPageProps): Promise<Metadata> {
+    const { slug } = await Promise.resolve(params);
+    const collection = typeof slug === 'string' ? await resolveCollectionBySlug(slug) : null;
+
+    if (!collection) {
+        return buildCollectionMetadata({
+            title: 'Collection',
+            slug: typeof slug === 'string' ? slug : 'collections',
+            description: 'Editorial travel collection from Curated Coordinates.',
+            coverImageUrl: null,
+        });
+    }
+
+    return buildCollectionMetadata(collection);
 }
 
 export default async function CollectionDetailPage({ params }: CollectionDetailPageProps) {
@@ -18,13 +45,7 @@ export default async function CollectionDetailPage({ params }: CollectionDetailP
         notFound();
     }
 
-    let collection: Collection | null = null;
-
-    try {
-        collection = await client.fetch<Collection | null>(COLLECTION_BY_SLUG_QUERY, { slug });
-    } catch {
-        collection = null;
-    }
+    const collection = await resolveCollectionBySlug(slug);
 
     if (!collection) {
         notFound();
@@ -38,7 +59,7 @@ export default async function CollectionDetailPage({ params }: CollectionDetailP
     });
 
     return (
-        <main className="collection-detail">
+        <PageReveal className="collection-detail">
             <header className="collection-detail-header">
                 <h1>{collection.title}</h1>
                 <p>{collection.description}</p>
@@ -57,6 +78,6 @@ export default async function CollectionDetailPage({ params }: CollectionDetailP
                     ))}
                 </ul>
             )}
-        </main>
+        </PageReveal>
     );
 }

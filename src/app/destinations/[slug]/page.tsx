@@ -1,14 +1,17 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { client } from '@/sanity/client';
+import { PageReveal } from '@/components/animation/PageReveal';
+import { buildDestinationMetadata } from '@/lib/metadata';
 import { DESTINATION_BY_SLUG_QUERY } from '@/lib/queries';
 import { getRuntimeDestinationBySlug } from '@/lib/runtime-content';
+import { fetchSanityQuery } from '@/lib/sanity-fetch';
 import type { CuratedCorner, DestinationDossier, PlaceSummary } from '@/lib/types';
 import { DossierHero } from '@/components/editorial/DossierHero';
 import { DestinationDossierSections } from '@/components/editorial/DestinationDossierSections';
 import './destination-dossier.css';
 
 interface DestinationPageProps {
-    params: Promise<{ slug: string }> | { slug: string };
+    params: Promise<{ slug: string }>;
 }
 
 function hasSlug(value: unknown): value is string {
@@ -35,7 +38,7 @@ async function resolveDestinationBySlug(slug: string): Promise<DestinationDossie
     let destination: DestinationDossier | null = null;
 
     try {
-        destination = await client.fetch<DestinationDossier | null>(DESTINATION_BY_SLUG_QUERY, {
+        destination = await fetchSanityQuery<DestinationDossier | null>(DESTINATION_BY_SLUG_QUERY, {
             slug,
         });
     } catch {
@@ -47,6 +50,30 @@ async function resolveDestinationBySlug(slug: string): Promise<DestinationDossie
     }
 
     return destination;
+}
+
+export async function generateMetadata({ params }: DestinationPageProps): Promise<Metadata> {
+    const { slug } = await Promise.resolve(params);
+    const destination = hasSlug(slug) ? await resolveDestinationBySlug(slug) : null;
+
+    if (!destination) {
+        return buildDestinationMetadata({
+            _id: 'destination-fallback',
+            name: 'Destination',
+            country: 'Unknown',
+            slug: hasSlug(slug) ? slug : 'destinations',
+            tagline: null,
+            vibeSummary: null,
+            bestSeason: null,
+            heroImageUrl: null,
+            heroImageAlt: null,
+            overview: null,
+            curatedCorners: [],
+            places: [],
+        });
+    }
+
+    return buildDestinationMetadata(destination);
 }
 
 export default async function DestinationPage({ params }: DestinationPageProps) {
@@ -70,7 +97,7 @@ export default async function DestinationPage({ params }: DestinationPageProps) 
     const nonHotelPlaces = places.filter((place) => place.type !== 'HOTEL');
 
     return (
-        <main className="dossier-page">
+        <PageReveal className="dossier-page">
             <DossierHero
                 name={destination.name}
                 country={destination.country}
@@ -86,6 +113,6 @@ export default async function DestinationPage({ params }: DestinationPageProps) 
                 hotelPlaces={hotelPlaces}
                 nonHotelPlaces={nonHotelPlaces}
             />
-        </main>
+        </PageReveal>
     );
 }

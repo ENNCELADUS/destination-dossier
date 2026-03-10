@@ -98,11 +98,11 @@ This roadmap outlines the phased implementation plan for **"Curated Coordinates"
 ## Phase 5: Polish, Performance & Launch
 **Goal:** Finalize animations, ensure accessibility, and prepare for production deployment.
 **Estimated Complexity:** Low to Medium
-**Stage Status:** `Not started`
+**Stage Status:** `In progress`
 
 ### Key Deliverables
-- [ ] **Animation Refinement:** Fine-tune page transitions, scroll animations, and map fly-to effects using Framer Motion.
-- [ ] **SEO & Metadata:** Implement dynamic Next.js metadata generation for all destinations and places.
+- [x] **Animation Refinement:** Fine-tune page transitions, scroll animations, and map fly-to effects using Framer Motion.
+- [x] **SEO & Metadata:** Implement dynamic Next.js metadata generation for all destinations and places.
 - [ ] **Performance Auditing:** Ensure Lighthouse scores are optimal, particularly for Largest Contentful Paint (LCP).
 - [ ] **Vercel Deployment:** Set up production CI/CD pipeline on Vercel.
 

@@ -26,10 +26,13 @@ export function DestinationDossierSections({
       <section className="dossier-section">
         <h2 className="dossier-section-header">Vibe &amp; Season</h2>
         <div className="vibe-season">
-          <p className="vibe-text">{vibeSummary}</p>
-          <div>
-            <span className="season-badge">Season: {bestSeason}</span>
+          <div className="vibe-season__summary">
+            <p className="vibe-text">{vibeSummary}</p>
           </div>
+          <aside className="vibe-season__season-card" aria-label="Best season to visit">
+            <span className="season-badge-label">Best Season</span>
+            <p className="season-badge-copy">{bestSeason}</p>
+          </aside>
         </div>
       </section>
 

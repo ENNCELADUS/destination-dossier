@@ -46,7 +46,7 @@ vi.mock('@/components/map/AtlasMap', () => ({
     ),
 }));
 
-import HomePage from './page';
+import HomePage, { generateMetadata } from './page';
 
 describe('HomePage', () => {
     beforeEach(() => {
@@ -116,5 +116,14 @@ describe('HomePage', () => {
                 name: 'Sanity Name',
             }),
         ]);
+    });
+
+    it('exposes homepage metadata for the atlas launch experience', async () => {
+        const metadata = await generateMetadata();
+
+        expect(metadata.title).toBe('The Aesthetic Atlas');
+        expect(metadata.description).toContain('interactive, editorial travel journal');
+        expect(metadata.alternates?.canonical).toBe('/');
+        expect(metadata.openGraph?.type).toBe('website');
     });
 });

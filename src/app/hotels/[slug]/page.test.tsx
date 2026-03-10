@@ -26,13 +26,15 @@ vi.mock('next/link', () => ({
 
 vi.mock('framer-motion', () => ({
     motion: {
+        main: ({ children, ...rest }: React.HTMLAttributes<HTMLElement>) => <main {...rest}>{children}</main>,
         section: ({ children, ...rest }: React.HTMLAttributes<HTMLElement>) => <section {...rest}>{children}</section>,
         article: ({ children, ...rest }: React.HTMLAttributes<HTMLElement>) => <article {...rest}>{children}</article>,
         div: ({ children, ...rest }: React.HTMLAttributes<HTMLDivElement>) => <div {...rest}>{children}</div>,
     },
+    useReducedMotion: () => false,
 }));
 
-import HotelDetailPage from './page';
+import HotelDetailPage, { generateMetadata } from './page';
 
 describe('Hotel detail page', () => {
     beforeEach(() => {
@@ -89,7 +91,7 @@ describe('Hotel detail page', () => {
             },
         });
 
-        const ui = await HotelDetailPage({ params: { slug: 'aman-kyoto' } });
+        const ui = await HotelDetailPage({ params: Promise.resolve({ slug: 'aman-kyoto' }) });
         render(ui);
 
         expect(screen.getByRole('heading', { level: 1, name: 'Aman Kyoto' })).toBeInTheDocument();
@@ -112,7 +114,7 @@ describe('Hotel detail page', () => {
     it('calls notFound when the hotel slug does not resolve', async () => {
         fetchMock.mockResolvedValue(null);
 
-        await expect(HotelDetailPage({ params: { slug: 'missing-hotel' } })).rejects.toThrow('NEXT_NOT_FOUND');
+        await expect(HotelDetailPage({ params: Promise.resolve({ slug: 'missing-hotel' }) })).rejects.toThrow('NEXT_NOT_FOUND');
         expect(notFoundMock).toHaveBeenCalledTimes(1);
     });
 
@@ -149,7 +151,7 @@ describe('Hotel detail page', () => {
             },
         });
 
-        const ui = await HotelDetailPage({ params: { slug: 'aman-kyoto' } });
+        const ui = await HotelDetailPage({ params: Promise.resolve({ slug: 'aman-kyoto' }) });
         render(ui);
 
         expect(screen.getByText('Yes')).toBeInTheDocument();
@@ -158,7 +160,47 @@ describe('Hotel detail page', () => {
     it('lets fetch failures surface instead of converting them to notFound', async () => {
         fetchMock.mockRejectedValue(new Error('Sanity unavailable'));
 
-        await expect(HotelDetailPage({ params: { slug: 'aman-kyoto' } })).rejects.toThrow('Sanity unavailable');
+        await expect(HotelDetailPage({ params: Promise.resolve({ slug: 'aman-kyoto' }) })).rejects.toThrow('Sanity unavailable');
         expect(notFoundMock).not.toHaveBeenCalled();
+    });
+
+    it('builds hotel metadata from the scorecard entry', async () => {
+        fetchMock.mockResolvedValue({
+            _id: 'hotel-1',
+            title: 'Aman Kyoto',
+            slug: 'aman-kyoto',
+            type: 'HOTEL',
+            coverImageUrl: 'https://cdn.example.com/aman-cover.jpg',
+            gallery: [],
+            description: [],
+            destination: {
+                name: 'Kyoto',
+                slug: 'kyoto',
+                country: 'Japan',
+            },
+            scorecard: {
+                dimensions: {
+                    design: 10,
+                    service: 9,
+                    location: 8,
+                    food: 9,
+                    value: 7,
+                    amenities: 8,
+                    vibe: 10,
+                    sleepQuality: 9,
+                },
+                pros: [],
+                cons: [],
+                worthItIndex: 'yes',
+                verdict: 'Yes, if you want a resort reset rather than a city-base hotel.',
+            },
+        });
+
+        const metadata = await generateMetadata({ params: Promise.resolve({ slug: 'aman-kyoto' }) });
+
+        expect(metadata.title).toBe('Aman Kyoto');
+        expect(metadata.description).toContain('Kyoto');
+        expect(metadata.alternates?.canonical).toBe('/hotels/aman-kyoto');
+        expect(metadata.openGraph?.images).toEqual(['https://cdn.example.com/aman-cover.jpg']);
     });
 });

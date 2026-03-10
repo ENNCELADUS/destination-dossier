@@ -30,7 +30,7 @@ export function DossierHero({ name, country, tagline, heroImageUrl, heroImageAlt
                         src={heroImageUrl}
                         alt={heroImageAlt ?? ''}
                         fill
-                        unoptimized
+                        priority
                         sizes="100vw"
                         style={{ objectFit: 'cover' }}
                     />

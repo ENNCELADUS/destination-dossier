@@ -62,6 +62,18 @@ export const COLLECTIONS_QUERY = `*[_type == "collection"] | order(title asc){
   "placeCount": count(curatedPlaces)
 }`;
 
+export const DESTINATION_SLUGS_QUERY = `*[_type == "destination" && defined(slug.current)]{
+  "slug": slug.current
+}`;
+
+export const COLLECTION_SLUGS_QUERY = `*[_type == "collection" && defined(slug.current)]{
+  "slug": slug.current
+}`;
+
+export const HOTEL_SLUGS_QUERY = `*[_type == "place" && type == "HOTEL" && defined(slug.current)]{
+  "slug": slug.current
+}`;
+
 /** Fetch one collection by slug with its curated places */
 export const COLLECTION_BY_SLUG_QUERY = `*[_type == "collection" && slug.current == $slug][0]{
   _id,

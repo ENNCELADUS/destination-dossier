@@ -30,7 +30,6 @@ export function CollectionMediaGallery({ items }: CollectionMediaGalleryProps) {
                                         src={item.imageUrl}
                                         alt={item.alt}
                                         fill
-                                        unoptimized
                                         sizes="(max-width: 767px) 100vw, 50vw"
                                     />
                                 </div>

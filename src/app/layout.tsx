@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './globals.css';
 import { NavBar } from '@/components/NavBar';
+import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/metadata';
 
 const inter = localFont({
     src: [
@@ -22,9 +23,28 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-    title: 'Curated Coordinates — The Aesthetic Atlas',
-    description:
-        'An interactive, editorial travel journal. Explore destinations through a curated map experience.',
+    metadataBase: getSiteUrl(),
+    applicationName: SITE_NAME,
+    title: {
+        default: SITE_TITLE,
+        template: '%s | Curated Coordinates',
+    },
+    description: SITE_DESCRIPTION,
+    alternates: {
+        canonical: '/',
+    },
+    openGraph: {
+        type: 'website',
+        title: SITE_TITLE,
+        description: SITE_DESCRIPTION,
+        siteName: SITE_NAME,
+        url: '/',
+    },
+    twitter: {
+        card: 'summary',
+        title: SITE_TITLE,
+        description: SITE_DESCRIPTION,
+    },
 };
 
 export default function RootLayout({
@@ -41,4 +61,3 @@ export default function RootLayout({
         </html>
     );
 }
-

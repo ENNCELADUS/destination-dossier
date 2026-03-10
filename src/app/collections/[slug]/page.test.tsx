@@ -51,13 +51,17 @@ function stripMotionProps<T extends HTMLElement>(
 
 vi.mock('framer-motion', () => ({
     motion: {
+        main: (props: MotionHtmlProps<HTMLElement>) => (
+            <main {...stripMotionProps<HTMLElement>(props)} />
+        ),
         article: (props: MotionHtmlProps<HTMLElement>) => (
             <article {...stripMotionProps<HTMLElement>(props)} />
         ),
     },
+    useReducedMotion: () => false,
 }));
 
-import CollectionDetailPage from './page';
+import CollectionDetailPage, { generateMetadata } from './page';
 
 describe('Collection detail page', () => {
     beforeEach(() => {
@@ -83,7 +87,7 @@ describe('Collection detail page', () => {
             ],
         });
 
-        const ui = await CollectionDetailPage({ params: { slug: 'minimalist-retreats' } });
+        const ui = await CollectionDetailPage({ params: Promise.resolve({ slug: 'minimalist-retreats' }) });
         render(ui);
 
         expect(screen.getByText('Minimalist Retreats')).toBeInTheDocument();
@@ -120,7 +124,7 @@ describe('Collection detail page', () => {
             places: [],
         });
 
-        const ui = await CollectionDetailPage({ params: { slug: 'minimalist-retreats' } });
+        const ui = await CollectionDetailPage({ params: Promise.resolve({ slug: 'minimalist-retreats' }) });
         render(ui);
 
         expect(screen.getByRole('heading', { level: 2, name: 'Gallery' })).toBeInTheDocument();
@@ -144,7 +148,7 @@ describe('Collection detail page', () => {
             places: [],
         });
 
-        const ui = await CollectionDetailPage({ params: { slug: 'minimalist-retreats' } });
+        const ui = await CollectionDetailPage({ params: Promise.resolve({ slug: 'minimalist-retreats' }) });
         render(ui);
 
         expect(screen.getByRole('img', { name: 'Minimalist Retreats cover image' })).toBeInTheDocument();
@@ -155,7 +159,7 @@ describe('Collection detail page', () => {
         fetchMock.mockResolvedValue(null);
 
         await expect(
-            CollectionDetailPage({ params: { slug: 'nonexistent' } })
+            CollectionDetailPage({ params: Promise.resolve({ slug: 'nonexistent' }) })
         ).rejects.toThrow('NEXT_NOT_FOUND');
         expect(notFoundMock).toHaveBeenCalledTimes(1);
     });
@@ -171,9 +175,28 @@ describe('Collection detail page', () => {
             places: [],
         });
 
-        const ui = await CollectionDetailPage({ params: { slug: 'empty' } });
+        const ui = await CollectionDetailPage({ params: Promise.resolve({ slug: 'empty' }) });
         render(ui);
 
         expect(screen.getByText(/No places in this collection yet/)).toBeInTheDocument();
+    });
+
+    it('builds collection metadata from editorial content', async () => {
+        fetchMock.mockResolvedValue({
+            _id: 'col-1',
+            title: 'Minimalist Retreats',
+            slug: 'minimalist-retreats',
+            description: 'The most serene design hotels.',
+            coverImageUrl: 'https://cdn.example.com/cover.jpg',
+            mediaGallery: [],
+            places: [],
+        });
+
+        const metadata = await generateMetadata({ params: Promise.resolve({ slug: 'minimalist-retreats' }) });
+
+        expect(metadata.title).toBe('Minimalist Retreats');
+        expect(metadata.description).toContain('serene design hotels');
+        expect(metadata.alternates?.canonical).toBe('/collections/minimalist-retreats');
+        expect(metadata.openGraph?.images).toEqual(['https://cdn.example.com/cover.jpg']);
     });
 });

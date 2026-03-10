@@ -38,10 +38,14 @@ function stripMotionProps<T extends HTMLElement>(
 
 vi.mock('framer-motion', () => ({
     motion: {
+        main: (props: MotionHtmlProps<HTMLElement>) => (
+            <main {...stripMotionProps<HTMLElement>(props)} />
+        ),
         article: (props: MotionHtmlProps<HTMLElement>) => (
             <article {...stripMotionProps<HTMLElement>(props)} />
         ),
     },
+    useReducedMotion: () => false,
 }));
 
 // Mock next/link

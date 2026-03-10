@@ -13,7 +13,7 @@ interface DossierHeroProps {
 
 export function DossierHero({ name, country, tagline, heroImageUrl, heroImageAlt }: DossierHeroProps) {
     const sectionStyle: React.CSSProperties = {
-        minHeight: '75vh',
+        minHeight: '80vh',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-end',
@@ -50,7 +50,11 @@ export function DossierHero({ name, country, tagline, heroImageUrl, heroImageAlt
                 style={{
                     position: 'relative',
                     zIndex: 1,
-                    padding: 'clamp(32px, 6vw, 80px) clamp(20px, 4vw, 48px)',
+                    maxWidth: '960px',
+                    margin: '0 auto',
+                    width: '100%',
+                    padding: 'clamp(40px, 7vw, 96px) clamp(24px, 5vw, 64px)',
+                    paddingBottom: 'clamp(48px, 6vw, 80px)',
                 }}
             >
                 <motion.p
@@ -114,4 +118,8 @@ export function DossierHero({ name, country, tagline, heroImageUrl, heroImageAlt
             </div>
         </section>
     );
+}
+
+export function DossierHeroFade() {
+    return <div className="dossier-hero-fade" aria-hidden="true" />;
 }

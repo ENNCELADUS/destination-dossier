@@ -104,7 +104,7 @@ export const placeSchema = defineType({
         rule
           .integer()
           .min(1)
-          .max(4)
+          .max(5)
           .custom((value, context) => {
             const hotelType = isHotel(context.document as PlaceDocumentLike | undefined);
 

@@ -127,7 +127,7 @@ export const HOTEL_BY_SLUG_QUERY = `*[_type == "place" && type == "HOTEL" && slu
       food,
       value,
       amenities,
-      vibe,
+      "view": coalesce(dimensions.view, dimensions.vibe),
       sleepQuality
     },
     pros,

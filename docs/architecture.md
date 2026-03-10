@@ -79,19 +79,19 @@ interface Place {
   gallery: ImageAsset[];
   description: PortableText;
   scorecard?: HotelScorecard; // Only present if type === 'HOTEL'
-  priceTier: 1 | 2 | 3 | 4;
+  priceTier: 1 | 2 | 3 | 4 | 5;
   stayDateLabel: string; // e.g. "April 2025"
 }
 
 interface HotelScorecard {
   dimensions: {
-    design: number; // 1-10
+    design: number; // 1-10, decimals allowed
     service: number;
     location: number;
     food: number;
     value: number;
     amenities: number;
-    vibe: number;
+    view: number;
     sleepQuality: number;
   };
   pros: string[];

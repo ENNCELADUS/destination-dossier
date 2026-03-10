@@ -10,7 +10,7 @@ interface HotelCardProps {
 
 function priceTierLabel(tier: number | null | undefined): string {
     if (!tier || tier < 1) return '';
-    return '¥'.repeat(Math.min(tier, 4));
+    return '¥'.repeat(Math.min(tier, 5));
 }
 
 export function HotelCard({ place }: HotelCardProps) {

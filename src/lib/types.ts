@@ -53,7 +53,7 @@ export interface HotelScoreDimensions {
     food: number;
     value: number;
     amenities: number;
-    vibe: number;
+    view: number;
     sleepQuality: number;
 }
 

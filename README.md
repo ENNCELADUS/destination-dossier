@@ -89,7 +89,7 @@ Sanity is the primary source of truth for destination and place content.
    - `destination` (reference to a destination doc)
    - `coordinates.lat` / `coordinates.lng`
 4. If `type = HOTEL`, also required:
-   - `priceTier` (1-4)
+   - `priceTier` (1-5)
    - `scorecard` (Hotel Scorecard object)
 5. Click **Publish**.
 
@@ -97,7 +97,7 @@ Sanity is the primary source of truth for destination and place content.
 
 #### Hotel Scorecard format (HOTEL only)
 
-- **dimensions**: design/service/location/food/value/amenities/vibe/sleepQuality (all 1-10)
+- **dimensions**: design/service/location/food/value/amenities/view/sleepQuality (all 1-10, decimals allowed such as `8.5`)
 - **pros[]**, **cons[]**
 - **worthItIndex** (boolean)
 - **verdict** (text)

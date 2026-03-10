@@ -67,13 +67,13 @@ describe('place schema', () => {
 
     expect(rule.integer).toHaveBeenCalledTimes(1);
     expect(rule.min).toHaveBeenCalledWith(1);
-    expect(rule.max).toHaveBeenCalledWith(4);
+    expect(rule.max).toHaveBeenCalledWith(5);
     expect(rule.custom).toHaveBeenCalledTimes(1);
 
     const customValidator = customFns[0];
     expect(customValidator(undefined, { document: { type: 'HOTEL' } })).toBe('Price tier is required for hotels');
-    expect(customValidator(3, { document: { type: 'HOTEL' } })).toBe(true);
-    expect(customValidator(3, { document: { type: 'RESTAURANT' } })).toBe('Price tier can only be set for hotels');
+    expect(customValidator(5, { document: { type: 'HOTEL' } })).toBe(true);
+    expect(customValidator(5, { document: { type: 'RESTAURANT' } })).toBe('Price tier can only be set for hotels');
     expect(customValidator(undefined, { document: { type: 'EXPERIENCE' } })).toBe(true);
   });
 

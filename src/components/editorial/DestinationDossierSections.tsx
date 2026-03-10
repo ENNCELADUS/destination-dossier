@@ -26,13 +26,10 @@ export function DestinationDossierSections({
       <section className="dossier-section">
         <h2 className="dossier-section-header">Vibe &amp; Season</h2>
         <div className="vibe-season">
-          <div className="vibe-season__summary">
+          <div className="vibe-season-card" data-testid="vibe-season-card">
             <p className="vibe-text">{vibeSummary}</p>
+            <p className="season-copy">{bestSeason}</p>
           </div>
-          <aside className="vibe-season__season-card" aria-label="Best season to visit">
-            <span className="season-badge-label">Best Season</span>
-            <p className="season-badge-copy">{bestSeason}</p>
-          </aside>
         </div>
       </section>
 
@@ -85,6 +82,11 @@ export function DestinationDossierSections({
           </ul>
         </section>
       ) : null}
+
+      <footer className="dossier-footer" data-testid="dossier-footer">
+        <hr className="dossier-footer__rule" />
+        <span className="dossier-footer__brand">Curated Coordinates</span>
+      </footer>
     </>
   );
 }

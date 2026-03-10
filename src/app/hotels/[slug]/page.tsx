@@ -34,6 +34,10 @@ type NormalizedHotelScorecard = Omit<HotelScorecard, 'worthItIndex'> & {
     worthItIndex: HotelWorthItIndex;
 };
 
+type RawHotelScoreDimensions = Partial<NormalizedHotelScorecard['dimensions']> & {
+    vibe?: number;
+};
+
 function normalizeWorthItIndex(value: HotelScorecard['worthItIndex'] | undefined): HotelWorthItIndex | null {
     if (value === true) {
         return 'yes';
@@ -50,18 +54,57 @@ function normalizeWorthItIndex(value: HotelScorecard['worthItIndex'] | undefined
     return null;
 }
 
-function normalizeScorecard(scorecard: HotelDetail['scorecard']): NormalizedHotelScorecard | null {
-    if (!scorecard || !scorecard.dimensions || !hasText(scorecard.verdict)) {
+function isScoreValue(value: unknown): value is number {
+    return typeof value === 'number' && Number.isFinite(value);
+}
+
+function normalizeDimensions(dimensions: unknown): NormalizedHotelScorecard['dimensions'] | null {
+    if (!dimensions || typeof dimensions !== 'object') {
         return null;
     }
 
-    const worthItIndex = normalizeWorthItIndex(scorecard.worthItIndex);
-    if (!worthItIndex) {
+    const candidate = dimensions as RawHotelScoreDimensions;
+    const view = isScoreValue(candidate.view) ? candidate.view : candidate.vibe;
+
+    if (
+        !isScoreValue(candidate.design) ||
+        !isScoreValue(candidate.service) ||
+        !isScoreValue(candidate.location) ||
+        !isScoreValue(candidate.food) ||
+        !isScoreValue(candidate.value) ||
+        !isScoreValue(candidate.amenities) ||
+        !isScoreValue(view) ||
+        !isScoreValue(candidate.sleepQuality)
+    ) {
         return null;
     }
 
     return {
-        dimensions: scorecard.dimensions,
+        design: candidate.design,
+        service: candidate.service,
+        location: candidate.location,
+        food: candidate.food,
+        value: candidate.value,
+        amenities: candidate.amenities,
+        view,
+        sleepQuality: candidate.sleepQuality,
+    };
+}
+
+function normalizeScorecard(scorecard: HotelDetail['scorecard']): NormalizedHotelScorecard | null {
+    if (!scorecard || !hasText(scorecard.verdict)) {
+        return null;
+    }
+
+    const worthItIndex = normalizeWorthItIndex(scorecard.worthItIndex);
+    const dimensions = normalizeDimensions(scorecard.dimensions);
+
+    if (!worthItIndex || !dimensions) {
+        return null;
+    }
+
+    return {
+        dimensions,
         pros: Array.isArray(scorecard.pros) ? scorecard.pros.filter(hasText) : [],
         cons: Array.isArray(scorecard.cons) ? scorecard.cons.filter(hasText) : [],
         worthItIndex,
@@ -74,7 +117,7 @@ function priceTierLabel(tier: number | null | undefined): string {
         return 'Unspecified';
     }
 
-    return '¥'.repeat(Math.min(tier, 4));
+    return '¥'.repeat(Math.min(tier, 5));
 }
 
 async function resolveHotelBySlug(slug: string): Promise<HotelDetail | null> {

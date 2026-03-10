@@ -39,9 +39,9 @@ function createRuleStub() {
 }
 
 describe('hotelScorecard schema', () => {
-  it('defines all 8 dimensions with 1-10 integer validation', () => {
+  it('defines all 8 dimensions with 1-10 numeric validation', () => {
     const dimensions = getField(hotelScorecardSchema.fields as SchemaField[], 'dimensions');
-    const expectedFields = ['design', 'service', 'location', 'food', 'value', 'amenities', 'vibe', 'sleepQuality'];
+    const expectedFields = ['design', 'service', 'location', 'food', 'value', 'amenities', 'view', 'sleepQuality'];
 
     expect(dimensions.fields?.map((field) => field.name)).toEqual(expectedFields);
 
@@ -52,7 +52,7 @@ describe('hotelScorecard schema', () => {
       dimensionField.validation?.(rule);
 
       expect(rule.required).toHaveBeenCalledTimes(1);
-      expect(rule.integer).toHaveBeenCalledTimes(1);
+      expect(rule.integer).not.toHaveBeenCalled();
       expect(rule.min).toHaveBeenCalledWith(1);
       expect(rule.max).toHaveBeenCalledWith(10);
     }

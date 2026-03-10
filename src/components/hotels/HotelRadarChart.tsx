@@ -17,7 +17,7 @@ const DIMENSION_LABELS: Array<{
     { key: 'food', label: 'Food' },
     { key: 'value', label: 'Value' },
     { key: 'amenities', label: 'Amenities' },
-    { key: 'vibe', label: 'Vibe' },
+    { key: 'view', label: 'View' },
     { key: 'sleepQuality', label: 'Sleep Quality' },
 ];
 

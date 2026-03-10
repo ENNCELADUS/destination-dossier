@@ -6,7 +6,7 @@ import { DESTINATION_BY_SLUG_QUERY } from '@/lib/queries';
 import { getRuntimeDestinationBySlug } from '@/lib/runtime-content';
 import { fetchSanityQuery } from '@/lib/sanity-fetch';
 import type { CuratedCorner, DestinationDossier, PlaceSummary } from '@/lib/types';
-import { DossierHero } from '@/components/editorial/DossierHero';
+import { DossierHero, DossierHeroFade } from '@/components/editorial/DossierHero';
 import { DestinationDossierSections } from '@/components/editorial/DestinationDossierSections';
 import './destination-dossier.css';
 
@@ -105,6 +105,7 @@ export default async function DestinationPage({ params }: DestinationPageProps) 
                 heroImageUrl={destination.heroImageUrl}
                 heroImageAlt={destination.heroImageAlt}
             />
+            <DossierHeroFade />
             <DestinationDossierSections
                 overview={destination.overview}
                 vibeSummary={vibeSummary}

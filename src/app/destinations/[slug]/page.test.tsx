@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, within } from '@testing-library/react';
 
 const { fetchMock, notFoundMock } = vi.hoisted(() => ({
     fetchMock: vi.fn(),
@@ -135,6 +135,31 @@ describe('Destination dossier page', () => {
         expect(screen.getByRole('heading', { level: 2, name: 'Where to Stay' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 2, name: 'More Places' })).toBeInTheDocument();
         expect(screen.getByRole('img', { name: 'Kyoto skyline at dusk' })).toBeInTheDocument();
+    });
+
+    it('renders vibe and season as one editorial block with two paragraphs', async () => {
+        fetchMock.mockResolvedValue({
+            _id: 'dest-1',
+            name: 'Changsha',
+            country: 'China',
+            slug: 'changsha',
+            vibeSummary: '适合寻找极致味蕾刺激与深夜活力的夜猫子。',
+            bestSeason: '秋季（10月-11月）是最适合感受湘江退水与岳麓山红叶的时候。',
+            curatedCorners: [],
+            places: [],
+        });
+
+        const ui = await DestinationPage({ params: Promise.resolve({ slug: 'changsha' }) });
+        render(ui);
+
+        const vibeSeasonCard = screen.getByTestId('vibe-season-card');
+        const paragraphs = vibeSeasonCard.querySelectorAll('p');
+
+        expect(vibeSeasonCard).toBeInTheDocument();
+        expect(paragraphs).toHaveLength(2);
+        expect(within(vibeSeasonCard).getByText('适合寻找极致味蕾刺激与深夜活力的夜猫子。')).toBeInTheDocument();
+        expect(within(vibeSeasonCard).getByText(/秋季（10月-11月）/)).toBeInTheDocument();
+        expect(screen.queryByText('Best Season')).not.toBeInTheDocument();
     });
 
     it('does not leak framer-motion props to DOM in tests', async () => {
@@ -294,5 +319,23 @@ describe('Destination dossier page', () => {
         expect(metadata.title).toBe('Changsha');
         expect(metadata.description).toContain('长沙');
         expect(metadata.alternates?.canonical).toBe('/destinations/changsha');
+    });
+
+    it('renders a visual closure footer at the bottom of the page', async () => {
+        fetchMock.mockResolvedValue({
+            _id: 'dest-1',
+            name: 'Kyoto',
+            country: 'Japan',
+            slug: 'kyoto',
+            curatedCorners: [],
+            places: [],
+        });
+
+        const ui = await DestinationPage({ params: Promise.resolve({ slug: 'kyoto' }) });
+        render(ui);
+
+        const footer = screen.getByTestId('dossier-footer');
+        expect(footer).toBeInTheDocument();
+        expect(footer).toHaveTextContent(/Curated Coordinates/i);
     });
 });

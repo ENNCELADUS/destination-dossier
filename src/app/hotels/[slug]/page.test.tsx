@@ -66,7 +66,7 @@ describe('Hotel detail page', () => {
                     markDefs: [],
                 },
             ],
-            priceTier: 4,
+            priceTier: 5,
             stayDateLabel: 'April 2025',
             destination: {
                 name: 'Kyoto',
@@ -75,13 +75,13 @@ describe('Hotel detail page', () => {
             },
             scorecard: {
                 dimensions: {
-                    design: 10,
+                    design: 9.5,
                     service: 9,
-                    location: 8,
+                    location: 8.5,
                     food: 9,
-                    value: 7,
+                    value: 7.5,
                     amenities: 8,
-                    vibe: 10,
+                    view: 9.5,
                     sleepQuality: 9,
                 },
                 pros: ['Exceptional arrival sequence', 'Strong breakfast', 'Silent rooms'],
@@ -101,6 +101,7 @@ describe('Hotel detail page', () => {
         expect(screen.getByText('Gallery')).toBeInTheDocument();
         expect(screen.getByText('Dates')).toBeInTheDocument();
         expect(screen.getByText('April 2025')).toBeInTheDocument();
+        expect(screen.getByText('¥¥¥¥¥')).toBeInTheDocument();
         expect(screen.getByText('Worth it?')).toBeInTheDocument();
         expect(screen.getByText('Yes')).toBeInTheDocument();
         expect(screen.getByText('Exceptional arrival sequence')).toBeInTheDocument();
@@ -141,7 +142,7 @@ describe('Hotel detail page', () => {
                     food: 9,
                     value: 7,
                     amenities: 8,
-                    vibe: 10,
+                    view: 10,
                     sleepQuality: 9,
                 },
                 pros: [],
@@ -186,7 +187,7 @@ describe('Hotel detail page', () => {
                     food: 9,
                     value: 7,
                     amenities: 8,
-                    vibe: 10,
+                    view: 10,
                     sleepQuality: 9,
                 },
                 pros: [],
@@ -202,5 +203,43 @@ describe('Hotel detail page', () => {
         expect(metadata.description).toContain('Kyoto');
         expect(metadata.alternates?.canonical).toBe('/hotels/aman-kyoto');
         expect(metadata.openGraph?.images).toEqual(['https://cdn.example.com/aman-cover.jpg']);
+    });
+
+    it('renders scorecards backed by legacy vibe data', async () => {
+        fetchMock.mockResolvedValue({
+            _id: 'hotel-legacy-vibe',
+            title: 'Aman Kyoto',
+            slug: 'aman-kyoto',
+            type: 'HOTEL',
+            gallery: [],
+            description: [],
+            destination: {
+                name: 'Kyoto',
+                slug: 'kyoto',
+                country: 'Japan',
+            },
+            scorecard: {
+                dimensions: {
+                    design: 10,
+                    service: 9,
+                    location: 8,
+                    food: 9,
+                    value: 7,
+                    amenities: 8,
+                    vibe: 10,
+                    sleepQuality: 9,
+                },
+                pros: ['Strong breakfast'],
+                cons: [],
+                worthItIndex: 'yes',
+                verdict: 'Legacy scorecards should still render.',
+            },
+        });
+
+        const ui = await HotelDetailPage({ params: Promise.resolve({ slug: 'aman-kyoto' }) });
+        render(ui);
+
+        expect(screen.getByText('Legacy scorecards should still render.')).toBeInTheDocument();
+        expect(screen.getByTestId('hotel-radar-chart')).toBeInTheDocument();
     });
 });

@@ -82,7 +82,7 @@ This roadmap outlines the phased implementation plan for **"Curated Coordinates"
 
 ### Key Deliverables
 - [x] **The Glance Component:** Render basic hotel data (price tier, dates, quick summary).
-- [x] **Radar Chart Implementation:** Use `visx` to build a highly customized, branded 8-dimension radar chart (Design, Service, Location, Food, Value, Amenities, Vibe, Sleep Quality).
+- [x] **Radar Chart Implementation:** Use `visx` to build a highly customized, branded 8-dimension radar chart (Design, Service, Location, Food, Value, Amenities, View, Sleep Quality).
 - [x] **The Breakdown:** Display the "Pros & Cons" (红黑榜) and the detailed Photo Gallery.
 - [x] **"Worth it?" Index:** Prominently display the final verdict (Yes/No/Maybe) as a strong personal recommendation indicator.
 

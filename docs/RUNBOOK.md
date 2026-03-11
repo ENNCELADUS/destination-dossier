@@ -8,6 +8,7 @@ Operational guide for deploying and recovering this application.
 - `docker-compose.yml`: not present
 - `openapi.yaml`: not present
 - Next.js API route handlers (`src/app/api/**/route.ts`): none detected
+- Sanity Studio base path: `/studio` from `sanity.config.ts`
 
 ## Deployment Procedure
 
@@ -25,45 +26,49 @@ npm run start
 ```
 
 ### Deploy
-- Container-based deployment instructions are not available because no `Dockerfile` or `docker-compose.yml` exists.
-- Deploy using a Node.js/Next.js host that supports `next build` + `next start` (for example, Vercel or equivalent platform).
+- No container deployment manifest exists in the repository source of truth.
+- Deploy to a Node.js/Next.js host that supports `next build` and `next start`.
+- Ensure runtime env vars from `docs/ENV.md` are configured before promoting the deployment.
 
 ## Health Checks and Monitoring
 
-### Application checks
-- `GET /` should return `200` and render the homepage.
-- `GET /destinations/<slug>` should return `200` for a known slug.
+### Smoke checks from app routes
+| Endpoint                   | Expected Result                                               |
+| -------------------------- | ------------------------------------------------------------- |
+| `GET /`                    | 200 and expected HTML response.                               |
+| `GET /collections`         | 200 and expected HTML response.                               |
+| `GET /collections/[slug]`  | 200 for a known slug from Sanity or runtime fallback content. |
+| `GET /destinations/[slug]` | 200 for a known slug from Sanity or runtime fallback content. |
+| `GET /hotels/[slug]`       | 200 for a known slug from Sanity or runtime fallback content. |
+| `GET /studio`              | 200 for Sanity Studio when config and auth are valid.         |
 
-### API checks
-- No dedicated application API endpoints or `/health` route currently exist in source.
-
-### Runtime dependency checks
-- Verify Sanity content availability (configured by `NEXT_PUBLIC_SANITY_*` vars).
-- Verify Mapbox rendering in browser (configured by `NEXT_PUBLIC_MAPBOX_TOKEN`).
+### Monitoring focus
+- Watch for map rendering failures caused by missing `NEXT_PUBLIC_MAPBOX_TOKEN` or invalid style URLs.
+- Watch for Sanity fetch failures caused by missing project ID or dataset configuration.
+- No dedicated `/health` endpoint or repository-defined alerting config exists today.
 
 ## Common Issues and Fixes
 
-| Issue | Likely Cause | Fix |
-|------|---------------|-----|
-| Blank or broken map | Missing/invalid `NEXT_PUBLIC_MAPBOX_TOKEN` | Set a valid Mapbox public token and redeploy. |
-| Missing destination content | Incorrect Sanity project/dataset values | Validate `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`. |
-| Build passes but runtime content missing | Fallback defaults (`dummy` / default dataset) are being used | Set real env vars in deployment environment. |
-| Lint/test failures in CI | Local checks were skipped | Run `npm run lint && npm run test && npm run test:coverage` before deploy. |
+| Issue                                         | Likely Cause                                       | Fix                                                                         |
+| --------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------- |
+| Blank or broken map                           | Missing or invalid `NEXT_PUBLIC_MAPBOX_TOKEN`.     | Set a valid Mapbox public token and redeploy.                               |
+| Missing destination content                   | Incorrect Sanity project or dataset configuration. | Validate the Sanity project ID and dataset env vars, then redeploy.         |
+| Canonical metadata points to the wrong domain | Missing `NEXT_PUBLIC_SITE_URL` in production.      | Set `NEXT_PUBLIC_SITE_URL` to the canonical production URL.                 |
+| Studio fails to boot                          | Sanity Studio project ID alias is unset.           | Set `SANITY_STUDIO_PROJECT_ID` or `NEXT_PUBLIC_SANITY_PROJECT_ID`.          |
+| Build or CI checks fail before deploy         | Local verification was skipped.                    | Run `npm run lint`, `npm run test`, and `npm run build` before redeploying. |
 
 ## Rollback Procedure
 
-1. Identify last known good commit/deployment.
-2. Redeploy that revision on your hosting platform.
-3. Re-run smoke checks: `/` and at least one known `/destinations/<slug>` page.
-4. Confirm Mapbox and Sanity integrations with production env vars.
+1. Identify the last known good commit or hosting-platform deployment.
+2. Redeploy that revision using the same production env vars.
+3. Re-run smoke checks for `/`, `/collections`, one known destination page, one known hotel page, and `/studio` if Studio access matters.
+4. Confirm Mapbox rendering and Sanity-backed content are healthy before closing the incident.
 
 ## Alerting and Escalation
 
-- No repository-defined alerting configuration is present.
-- Suggested minimum operations policy:
-  - Trigger alert on repeated non-200 responses for `/`.
-  - Trigger alert on sustained client-side map load failures.
-  - Escalate to project maintainer/owner for environment or deployment incidents.
+- No repository-defined alerting or on-call configuration is present.
+- Suggested minimum policy: alert on repeated non-200 responses for `/` and repeated Sanity fetch failures during smoke checks.
+- Escalate deployment and env incidents to the project maintainer with the failing route, commit SHA, and env vars changed.
 <!-- AUTO-GENERATED:END deployment-and-ops package+routes+infra -->
 
 ## Runtime Artifact Operations

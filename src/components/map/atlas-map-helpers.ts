@@ -161,6 +161,10 @@ export function navigateToDestination(slug: string): void {
     window.location.assign(`/destinations/${encodeURIComponent(slug)}`);
 }
 
+export function navigateToHotel(slug: string): void {
+    window.location.assign(`/hotels/${encodeURIComponent(slug)}`);
+}
+
 function handleClusterLayerClick(
     feature: NonNullable<MapMouseEvent['features']>[number],
     target: ClickTarget,
@@ -230,7 +234,15 @@ function handleDestinationLayerClick(
 function handlePlaceLayerClick(
     feature: NonNullable<MapMouseEvent['features']>[number],
 ): void {
+    const placeSlug = parseString(feature.properties?.slug)?.toLowerCase();
+    const placeType = parseString(feature.properties?.placeType)?.toUpperCase();
     const destinationSlug = parseString(feature.properties?.destinationSlug)?.toLowerCase();
+
+    if (placeType === 'HOTEL' && placeSlug) {
+        navigateToHotel(placeSlug);
+        return;
+    }
+
     if (destinationSlug) {
         navigateToDestination(destinationSlug);
     }

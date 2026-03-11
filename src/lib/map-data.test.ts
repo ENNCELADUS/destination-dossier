@@ -29,6 +29,7 @@ describe('map-data', () => {
                 type: 'HOTEL',
                 coordinates: { lat: 35.05, lng: 135.8 },
                 destination: { _ref: 'dest-1' },
+                slug: { current: 'aman-kyoto-editorial' },
             },
         ];
 
@@ -36,6 +37,7 @@ describe('map-data', () => {
 
         expect(result.features).toHaveLength(1);
         expect(result.features[0].properties.kind).toBe('place');
+        expect(result.features[0].properties.slug).toBe('aman-kyoto-editorial');
         expect(result.features[0].properties.destinationSlug).toBe('kyoto');
         expect(result.features[0].properties.country).toBe('Japan');
         expect(result.features[0].properties.filterTags).toEqual([

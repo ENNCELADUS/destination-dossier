@@ -103,7 +103,11 @@ vi.mock('react-map-gl/mapbox', () => ({
                             features: [
                                 {
                                     layer: { id: 'place-point' },
-                                    properties: { destinationSlug: 'kyoto', placeType: 'HOTEL' },
+                                    properties: {
+                                        slug: 'aman-kyoto',
+                                        destinationSlug: 'kyoto',
+                                        placeType: 'HOTEL',
+                                    },
                                     geometry: { type: 'Point', coordinates: [135.77, 35.01] },
                                 },
                             ],
@@ -309,12 +313,12 @@ describe('AtlasMap', () => {
         expect(assignMock).toHaveBeenCalledWith('/destinations/kyoto');
     });
 
-    it('navigates to dossier when a place point is clicked', () => {
+    it('navigates to the hotel page when a hotel place point is clicked', () => {
         render(<AtlasMap destinations={destinations} places={places} />);
 
         fireEvent.click(screen.getByTestId('trigger-place-click'));
 
-        expect(assignMock).toHaveBeenCalledWith('/destinations/kyoto');
+        expect(assignMock).toHaveBeenCalledWith('/hotels/aman-kyoto');
     });
 
     it('shows destination tooltip on hover and hides on mouse leave', () => {

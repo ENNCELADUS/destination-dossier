@@ -39,7 +39,7 @@ describe('GROQ queries', () => {
     expect(HOTEL_BY_SLUG_QUERY).toContain('"url": asset->url');
     expect(HOTEL_BY_SLUG_QUERY).toContain('stayDateLabel');
     expect(HOTEL_BY_SLUG_QUERY).toContain('scorecard');
-    expect(HOTEL_BY_SLUG_QUERY).toContain('"view": coalesce(dimensions.view, dimensions.vibe)');
+    expect(HOTEL_BY_SLUG_QUERY).toContain('"view": coalesce(view, vibe)');
     expect(HOTEL_BY_SLUG_QUERY).toContain('worthItIndex');
     expect(HOTEL_BY_SLUG_QUERY).toContain('verdict');
   });

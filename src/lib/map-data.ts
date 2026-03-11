@@ -57,6 +57,26 @@ function normalizeSlug(value: string): string {
     return normalized.length > 0 ? normalized : value.toLowerCase();
 }
 
+function resolvePlaceSlug(place: Place): string {
+    if (typeof place.slug === 'string') {
+        const trimmed = place.slug.trim();
+        if (trimmed.length > 0) {
+            return trimmed.toLowerCase();
+        }
+    }
+
+    const currentSlug =
+        typeof place.slug === 'object' && place.slug !== null ? place.slug.current : null;
+    if (typeof currentSlug === 'string') {
+        const trimmed = currentSlug.trim();
+        if (trimmed.length > 0) {
+            return trimmed.toLowerCase();
+        }
+    }
+
+    return normalizeSlug(place.title);
+}
+
 function uniqueTags(tags: MapFilterTag[]): MapFilterTag[] {
     return Array.from(new Set(tags));
 }
@@ -150,7 +170,7 @@ export function buildPlaceGeoJSON(
                 properties: {
                     id: place._id,
                     name: place.title,
-                    slug: normalizeSlug(place.title),
+                    slug: resolvePlaceSlug(place),
                     kind: 'place',
                     country: destination.country,
                     type: place.type,

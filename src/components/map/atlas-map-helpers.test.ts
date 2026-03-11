@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { getDestinationOptions } from './atlas-map-helpers';
+import { describe, expect, it, vi } from 'vitest';
+import { getDestinationOptions, handleMapClickEvent } from './atlas-map-helpers';
 import type { GeoFeatureCollection } from '@/lib/types';
 
 describe('getDestinationOptions', () => {
@@ -43,5 +43,90 @@ describe('getDestinationOptions', () => {
             { slug: 'kyoto', name: 'Kyoto', country: undefined },
             { slug: 'tokyo', name: 'Tokyo', country: 'Japan' },
         ]);
+    });
+});
+
+describe('handleMapClickEvent', () => {
+    it('routes hotel place clicks to the hotel detail page when the place has a slug', () => {
+        const assignMock = vi.fn();
+        const originalLocation = window.location;
+
+        Object.defineProperty(window, 'location', {
+            configurable: true,
+            value: {
+                ...originalLocation,
+                assign: assignMock,
+            },
+        });
+
+        handleMapClickEvent(
+            {
+                features: [
+                    {
+                        layer: { id: 'place-point' },
+                        properties: {
+                            slug: 'aman-kyoto',
+                            destinationSlug: 'kyoto',
+                            placeType: 'HOTEL',
+                        },
+                        geometry: { type: 'Point', coordinates: [135.77, 35.01] },
+                    },
+                ],
+                target: {
+                    flyTo: vi.fn(),
+                    getSource: vi.fn(),
+                },
+            } as never,
+            null,
+            vi.fn(),
+        );
+
+        expect(assignMock).toHaveBeenCalledWith('/hotels/aman-kyoto');
+
+        Object.defineProperty(window, 'location', {
+            configurable: true,
+            value: originalLocation,
+        });
+    });
+
+    it('falls back to the destination dossier when a hotel place slug is unavailable', () => {
+        const assignMock = vi.fn();
+        const originalLocation = window.location;
+
+        Object.defineProperty(window, 'location', {
+            configurable: true,
+            value: {
+                ...originalLocation,
+                assign: assignMock,
+            },
+        });
+
+        handleMapClickEvent(
+            {
+                features: [
+                    {
+                        layer: { id: 'place-point' },
+                        properties: {
+                            destinationSlug: 'kyoto',
+                            placeType: 'HOTEL',
+                        },
+                        geometry: { type: 'Point', coordinates: [135.77, 35.01] },
+                    },
+                ],
+                target: {
+                    flyTo: vi.fn(),
+                    getSource: vi.fn(),
+                },
+            } as never,
+            null,
+            vi.fn(),
+        );
+
+        expect(assignMock).toHaveBeenCalledWith('/destinations/kyoto');
+
+        Object.defineProperty(window, 'location', {
+            configurable: true,
+            value: originalLocation,
+        });
     });
 });
